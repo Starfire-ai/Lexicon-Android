@@ -65,8 +65,21 @@ jobs:
       - name: Build APK and AAB
         working-directory: android
         run: |
+          set -eu
           chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
+          ./gradlew --no-daemon clean assembleDebug bundleRelease
+      - name: Validate APK package and signature
+        run: |
+          set -eu
+          APK="$(find android/app/build/outputs/apk/debug -name '*.apk' -type f | head -1)"
+          test -n "$APK"
+          echo "APK=$APK"
+          ls -lh "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -q '^package:' /tmp/apk-badging.txt
+          grep -q '^sdkVersion:' /tmp/apk-badging.txt
       - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
