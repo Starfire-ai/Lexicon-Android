@@ -80,7 +80,7 @@ jobs:
 
       - name: Apply Lexora branding and direct-update notice
         env:
-          RELEASE_VERSION: \${{ steps.version.outputs.version }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           python3 -m pip install --user --quiet Pillow CairoSVG
@@ -185,8 +185,8 @@ jobs:
 
       - name: Apply Lexora launcher icon and Android version
         env:
-          RELEASE_VERSION: \${{ steps.version.outputs.version }}
-          RELEASE_CODE: \${{ steps.version.outputs.code }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_CODE: ${{ steps.version.outputs.code }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -214,7 +214,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
           text, a = re.subn(r"(?m)^(\s*versionCode\s+)\d+", lambda m: m.group(1)+os.environ["RELEASE_CODE"], text, count=1)
-          text, b = re.subn(r"(?m)^(\s*versionName\s+)[""'][^""']*[""']", lambda m: m.group(1)+'"'+os.environ["RELEASE_VERSION"]+'"', text, count=1)
+          text, b = re.subn(r'(?m)^(\s*versionName\s+)"[^"]*"', lambda m: m.group(1)+'"'+os.environ["RELEASE_VERSION"]+'"', text, count=1)
           if a != 1 or b != 1:
               raise SystemExit("Could not safely set Android versionCode/versionName.")
           gradle.write_text(text)
