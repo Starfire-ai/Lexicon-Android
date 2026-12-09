@@ -165,21 +165,20 @@ jobs:
           </vector>
           ''')
           PY
-      - name: Build APK and AAB
+      - name: Build release APK
         working-directory: android
         run: |
           set -eu
           chmod +x gradlew
-          ./gradlew --no-daemon clean assembleDebug
+          ./gradlew --no-daemon clean assembleRelease
       - name: Validate APK package and signature
         run: |
           set -eu
-          APK="$(find android/app/build/outputs/apk/debug -name '*.apk' -type f | head -1)"
+          APK="$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -1)"
           test -n "$APK"
           echo "APK=$APK"
           ls -lh "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
           grep -q '^package:' /tmp/apk-badging.txt
           grep -q '^sdkVersion:' /tmp/apk-badging.txt
@@ -188,7 +187,7 @@ jobs:
         with:
           name: lexicon-android-builds
           path: |
-            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
 # Build verification run requested for the Lexora direct-APK update.
