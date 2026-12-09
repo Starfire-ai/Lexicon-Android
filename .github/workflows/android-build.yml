@@ -88,3 +88,5 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+
+# Build verification run requested for the Lexora direct-APK update.
