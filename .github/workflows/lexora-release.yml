@@ -78,6 +78,71 @@ jobs:
           cp -a source/. .
           rm -rf source
 
+      - name: Apply Lexora branding and direct-update notice
+        env:
+          RELEASE_VERSION: \${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user --quiet Pillow CairoSVG
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          version = os.environ["RELEASE_VERSION"]
+          config_path = Path("capacitor.config.json")
+          config = json.loads(config_path.read_text())
+          config["appName"] = "Lexora"
+          config_path.write_text(json.dumps(config, indent=2) + "\n")
+          html_path = Path("www/index.html")
+          html = html_path.read_text(encoding="utf-8").replace("Lexicon", "Lexora")
+          html = html.replace("Version 1.0.0", "Version " + version)
+          updater = r"""
+          <script id="lexora-direct-updater">
+          (() => {
+            const CURRENT_VERSION = "1.1.0";
+            const API = "https://api.github.com/repos/Starfire-ai/Lexicon-Android/releases/latest";
+            const compare = (a, b) => {
+              const x = a.split(".").map(Number), y = b.split(".").map(Number);
+              for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return 1; if ((x[i] || 0) < (y[i] || 0)) return -1; }
+              return 0;
+            };
+            async function checkForUpdate() {
+              try {
+                const response = await fetch(API, { headers: { Accept: "application/vnd.github+json" } });
+                if (!response.ok) return;
+                const release = await response.json();
+                const latest = String(release.tag_name || "").replace(/^v/, "");
+                if (!/^\d+\.\d+\.\d+$/.test(latest) || compare(latest, CURRENT_VERSION) <= 0) return;
+                if (document.getElementById("lexora-update-banner")) return;
+                const banner = document.createElement("div");
+                banner.id = "lexora-update-banner";
+                banner.style.cssText = "position:fixed;z-index:2147483647;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:13px 14px;border-radius:16px;background:#10265f;color:#fff;box-shadow:0 8px 30px #0008;font:14px system-ui;display:flex;align-items:center;gap:12px";
+                const message = document.createElement("span");
+                message.textContent = "Lexora " + latest + " is available.";
+                message.style.cssText = "flex:1;font-weight:600";
+                const get = document.createElement("button");
+                get.textContent = "Get update";
+                get.style.cssText = "border:0;border-radius:10px;padding:9px 12px;background:#f5bd28;color:#10204a;font-weight:700";
+                get.onclick = () => { window.open(release.html_url, "_system"); };
+                const later = document.createElement("button");
+                later.textContent = "×";
+                later.setAttribute("aria-label", "Dismiss update notice");
+                later.style.cssText = "border:0;background:transparent;color:#fff;font-size:22px;padding:0 4px";
+                later.onclick = () => banner.remove();
+                banner.append(message, get, later);
+                document.body.appendChild(banner);
+              } catch (_) {}
+            }
+            window.addEventListener("load", () => setTimeout(checkForUpdate, 2500), { once: true });
+          })();
+          </script>
+          """
+          updater = updater.replace('const CURRENT_VERSION = "1.1.0";', 'const CURRENT_VERSION = "' + version + '";')
+          if "</body>" not in html:
+              raise SystemExit("Could not locate the app body closing tag.")
+          if 'id="lexora-direct-updater"' not in html:
+              html = html.replace("</body>", updater + "\n</body>", 1)
+          html_path.write_text(html, encoding="utf-8")
+          PY
       - name: Patch Android asset loading
         run: |
           python3 - <<'PY'
@@ -118,26 +183,50 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Set Android version from release tag
+      - name: Apply Lexora launcher icon and Android version
         env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-          RELEASE_CODE: ${{ steps.version.outputs.code }}
+          RELEASE_VERSION: \${{ steps.version.outputs.version }}
+          RELEASE_CODE: \${{ steps.version.outputs.code }}
         run: |
+          set -euo pipefail
           python3 - <<'PY'
-          import os, re
           from pathlib import Path
-          p = Path("android/app/build.gradle")
-          if not p.exists():
-              raise SystemExit("Expected android/app/build.gradle (Groovy) was not found; refusing to guess the app configuration.")
-          s = p.read_text()
-          s2, n1 = re.subn(r'(?m)^([ \\t]*versionCode\\s+)\\d+', lambda m: m.group(1)+os.environ["RELEASE_CODE"], s, count=1)
-          s2, n2 = re.subn(r'(?m)^([ \\t]*versionName\\s+)[\\"\'].*?[\\"\']', lambda m: m.group(1)+'"'+os.environ["RELEASE_VERSION"]+'"', s2, count=1)
-          if n1 != 1 or n2 != 1:
-              raise SystemExit("Could not safely locate exactly one versionCode and versionName in app/build.gradle.")
-          p.write_text(s2)
+          from PIL import Image
+          import cairosvg, io, os, re
+          svg = Path("branding/lexora-icon.svg").read_bytes()
+          res = Path("android/app/src/main/res")
+          density = {"mdpi":1, "hdpi":1.5, "xhdpi":2, "xxhdpi":3, "xxxhdpi":4}
+          for folder in res.glob("mipmap-*"):
+              match = re.search(r"mipmap-([a-z]+)", folder.name)
+              if not match or match.group(1) not in density:
+                  continue
+              scale = density[match.group(1)]
+              size = round(48 * scale)
+              raw = cairosvg.svg2png(bytestring=svg, output_width=size, output_height=size)
+              icon = Image.open(io.BytesIO(raw)).convert("RGBA")
+              icon.save(folder / "ic_launcher.png")
+              icon.save(folder / "ic_launcher_round.png")
+              fg_size = round(108 * scale)
+              fg = Image.new("RGBA", (fg_size, fg_size), (0,0,0,0))
+              fg_icon = icon.resize((round(fg_size*.82), round(fg_size*.82)), Image.Resampling.LANCZOS)
+              fg.alpha_composite(fg_icon, ((fg_size-fg_icon.width)//2, (fg_size-fg_icon.height)//2))
+              fg.save(folder / "ic_launcher_foreground.png")
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+          text, a = re.subn(r"(?m)^(\s*versionCode\s+)\d+", lambda m: m.group(1)+os.environ["RELEASE_CODE"], text, count=1)
+          text, b = re.subn(r"(?m)^(\s*versionName\s+)[""'][^""']*[""']", lambda m: m.group(1)+'"'+os.environ["RELEASE_VERSION"]+'"', text, count=1)
+          if a != 1 or b != 1:
+              raise SystemExit("Could not safely set Android versionCode/versionName.")
+          gradle.write_text(text)
+          background = res / "drawable" / "ic_launcher_background.xml"
+          background.parent.mkdir(parents=True, exist_ok=True)
+          background.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#071B56" android:pathData="M0,0h108v108h-108z"/>
+          </vector>
+          ''')
           PY
-
-      - name: Build release APK and App Bundle
+      - name: Build release APK
         working-directory: android
         run: |
           set -euo pipefail
@@ -152,7 +241,7 @@ jobs:
           test -s "$RUNNER_TEMP/lexora-release.jks"
           keytool -list -keystore "$RUNNER_TEMP/lexora-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
 
-      - name: Align and sign APK; sign AAB
+      - name: Align and sign direct APK
         id: signing
         run: |
           set -euo pipefail
