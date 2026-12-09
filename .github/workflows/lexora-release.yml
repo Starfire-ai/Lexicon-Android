@@ -137,6 +137,7 @@ jobs:
           keytool -list -keystore "$RUNNER_TEMP/lexora-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
 
       - name: Align and sign APK; sign AAB
+        id: signing
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
@@ -152,6 +153,7 @@ jobs:
           rm dist/*-aligned.apk
           "$BUILD_TOOLS/aapt" dump badging dist/Lexora-${{ steps.version.outputs.tag }}.apk | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1 > dist/application-id.txt
           test -s dist/application-id.txt
+          echo "package_name=$(cat dist/application-id.txt)" >> "$GITHUB_OUTPUT"
           sha256sum dist/Lexora-${{ steps.version.outputs.tag }}.apk | awk '{print $1}' > dist/apk-sha256.txt
 
       - name: Create direct-update manifest
@@ -194,7 +196,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ${{ steps.version.outputs.tag != '' && ' ' || ' ' }}
+          packageName: ${{ steps.signing.outputs.package_name }}
           releaseFiles: dist/Lexora-${{ steps.version.outputs.tag }}.aab
           track: internal
           status: completed
