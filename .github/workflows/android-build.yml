@@ -182,12 +182,18 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
           grep -q '^package:' /tmp/apk-badging.txt
           grep -q '^sdkVersion:' /tmp/apk-badging.txt
-      - name: Upload APK and AAB
+      - name: Package Android APK signing tools
+        run: |
+          set -eu
+          mkdir -p tools/android-build-tools
+          cp -a "$ANDROID_HOME/build-tools/35.0.0/." tools/android-build-tools/
+      - name: Upload APK and signing tools
         uses: actions/upload-artifact@v4
         with:
           name: lexicon-android-builds
           path: |
             android/app/build/outputs/apk/release/*.apk
+            tools/android-build-tools/**
           if-no-files-found: error
 
 # Build verification run requested for the Lexora direct-APK update.
