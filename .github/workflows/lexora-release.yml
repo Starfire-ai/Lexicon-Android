@@ -75,6 +75,19 @@ jobs:
           cp -a source/. .
           rm -rf source
 
+      - name: Patch Android asset loading
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('www/index.html')
+          s = p.read_text(encoding='utf-8')
+          old = """  const r = await fetch(url);\n  if (!r.ok) throw new Error('Could not load ' + url);\n  if (typeof DecompressionStream === 'undefined') throw new Error('This device is too old to open the dictionary. Please update Android System WebView.');\n  return new Response(r.body.pipeThrough(new DecompressionStream('gzip')));"""
+          new = """  let r = await fetch(url);\n  if (!r.ok && url.endsWith('.gz')) {\n    const plainUrl = url.slice(0, -3);\n    r = await fetch(plainUrl);\n    if (!r.ok) throw new Error('Could not load ' + url + ' or ' + plainUrl);\n    return r; // Android packaging may strip .gz and store the decompressed asset.\n  }\n  if (!r.ok) throw new Error('Could not load ' + url);\n  if (typeof DecompressionStream === 'undefined') throw new Error('This device is too old to open the dictionary. Please update Android System WebView.');\n  return new Response(r.body.pipeThrough(new DecompressionStream('gzip')));"""
+          if old not in s:
+              raise SystemExit('Expected gzip loader was not found; refusing to make an unsafe patch')
+          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          PY
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
