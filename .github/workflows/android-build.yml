@@ -22,6 +22,69 @@ jobs:
           test -f source/capacitor.config.json
           cp -a source/. .
           rm -rf source
+      - name: Apply Lexora branding and direct-update notice
+        run: |
+          set -eu
+          python3 -m pip install --quiet Pillow CairoSVG
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          config_path = Path("capacitor.config.json")
+          config = json.loads(config_path.read_text())
+          config["appName"] = "Lexora"
+          config_path.write_text(json.dumps(config, indent=2) + "\\n")
+          html_path = Path("www/index.html")
+          html = html_path.read_text(encoding="utf-8")
+          html = html.replace("Lexicon", "Lexora")
+          html = html.replace("Version 1.0.0", "Version 1.1.0")
+          updater = r"""
+          <script id="lexora-direct-updater">
+          (() => {
+            const CURRENT_VERSION = "1.1.0";
+            const API = "https://api.github.com/repos/Starfire-ai/Lexicon-Android/releases/latest";
+            const compare = (a, b) => {
+              const x = a.split(".").map(Number), y = b.split(".").map(Number);
+              for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return 1; if ((x[i] || 0) < (y[i] || 0)) return -1; }
+              return 0;
+            };
+            async function checkForUpdate() {
+              try {
+                const response = await fetch(API, { headers: { Accept: "application/vnd.github+json" } });
+                if (!response.ok) return;
+                const release = await response.json();
+                const latest = String(release.tag_name || "").replace(/^v/, "");
+                if (!/^\\d+\\.\\d+\\.\\d+$/.test(latest) || compare(latest, CURRENT_VERSION) <= 0) return;
+                if (document.getElementById("lexora-update-banner")) return;
+                const banner = document.createElement("div");
+                banner.id = "lexora-update-banner";
+                banner.style.cssText = "position:fixed;z-index:2147483647;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:13px 14px;border-radius:16px;background:#10265f;color:#fff;box-shadow:0 8px 30px #0008;font:14px system-ui;display:flex;align-items:center;gap:12px";
+                const message = document.createElement("span");
+                message.textContent = "Lexora " + latest + " is available.";
+                message.style.cssText = "flex:1;font-weight:600";
+                const get = document.createElement("button");
+                get.textContent = "Get update";
+                get.style.cssText = "border:0;border-radius:10px;padding:9px 12px;background:#f5bd28;color:#10204a;font-weight:700";
+                get.onclick = () => { window.open(release.html_url, "_system"); };
+                const later = document.createElement("button");
+                later.textContent = "×";
+                later.setAttribute("aria-label", "Dismiss update notice");
+                later.style.cssText = "border:0;background:transparent;color:#fff;font-size:22px;padding:0 4px";
+                later.onclick = () => banner.remove();
+                banner.append(message, get, later);
+                document.body.appendChild(banner);
+              } catch (_) {}
+            }
+            window.addEventListener("load", () => setTimeout(checkForUpdate, 2500), { once: true });
+          })();
+          </script>
+          """
+          if "</body>" not in html:
+              raise SystemExit("Could not locate the app body closing tag; refusing to inject updater.")
+          if 'id="lexora-direct-updater"' not in html:
+              html = html.replace("</body>", updater + "\\n</body>", 1)
+          html_path.write_text(html, encoding="utf-8")
+          print("Lexora branding and direct APK update notice prepared.")
+          PY
       - name: Patch Android asset loading
         run: |
           python3 - <<'PY'
@@ -62,6 +125,39 @@ jobs:
           fi
       - name: Sync Capacitor project
         run: npx cap sync android
+      - name: Apply Lexora launcher icon and app version
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import cairosvg, io, re
+          svg = Path("branding/lexora-icon.svg").read_bytes()
+          res = Path("android/app/src/main/res")
+          density = {"mdpi":1, "hdpi":1.5, "xhdpi":2, "xxhdpi":3, "xxxhdpi":4}
+          for folder in res.glob("mipmap-*"):
+              match = re.search(r"mipmap-([a-z]+)", folder.name)
+              if not match or match.group(1) not in density:
+                  continue
+              scale = density[match.group(1)]
+              size = round(48 * scale)
+              raw = cairosvg.svg2png(bytestring=svg, output_width=size, output_height=size)
+              icon = Image.open(io.BytesIO(raw)).convert("RGBA")
+              icon.save(folder / "ic_launcher.png")
+              icon.save(folder / "ic_launcher_round.png")
+              fg_size = round(108 * scale)
+              fg = Image.new("RGBA", (fg_size, fg_size), (0,0,0,0))
+              fg_icon = icon.resize((round(fg_size*.82), round(fg_size*.82)), Image.Resampling.LANCZOS)
+              fg.alpha_composite(fg_icon, ((fg_size-fg_icon.width)//2, (fg_size-fg_icon.height)//2))
+              fg.save(folder / "ic_launcher_foreground.png")
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+          text, a = re.subn(r"(?m)^(\\s*versionCode\\s+)\\d+", r"\\g<1>2", text, count=1)
+          text, b = re.subn(r'(?m)^(\\s*versionName\\s+)[\\"\'][^\\"\']*[\\"\']', r'\\g<1>"1.1.0"', text, count=1)
+          if a != 1 or b != 1:
+              raise SystemExit("Could not safely set Android versionCode/versionName.")
+          gradle.write_text(text)
+          PY
       - name: Build APK and AAB
         working-directory: android
         run: |
