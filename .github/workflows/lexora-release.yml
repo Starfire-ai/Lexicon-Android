@@ -189,7 +189,7 @@ jobs:
             "apk": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['RELEASE_TAG']}/{apk.name}",
             "sha256": hashlib.sha256(apk.read_bytes()).hexdigest()
           }
-          Path("dist/latest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          Path("dist/latest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
 
       - name: Publish GitHub release and direct APK
