@@ -1,0 +1,204 @@
+name: Lexora signed release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag (for example v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lexora-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.release_tag }}"
+          fi
+          VERSION="${TAG#v}"
+          if [[ ! "${VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "Release tag must use vMAJOR.MINOR.PATCH, e.g. v1.2.3"
+            exit 1
+          fi
+          MAJOR="${BASH_REMATCH[1]}"; MINOR="${BASH_REMATCH[2]}"; PATCH="${BASH_REMATCH[3]}"
+          CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
+          if (( CODE < 1 || CODE > 2100000000 )); then
+            echo "Calculated Android versionCode is outside the supported range"
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify permanent signing secrets exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required GitHub Actions secret: ${name}"
+              exit 1
+            fi
+          done
+
+      - name: Extract app source archive
+        run: |
+          set -euo pipefail
+          unzip -q lexicon-playstore-1.zip -d source
+          test -f source/package.json
+          test -f source/capacitor.config.json
+          cp -a source/. .
+          rm -rf source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install dependencies and generate Android project
+        run: |
+          set -euo pipefail
+          npm ci || npm install
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Set Android version from release tag
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          if not p.exists():
+              raise SystemExit("Expected android/app/build.gradle (Groovy) was not found; refusing to guess the app configuration.")
+          s = p.read_text()
+          s2, n1 = re.subn(r'(?m)^([ \\t]*versionCode\\s+)\\d+', lambda m: m.group(1)+os.environ["RELEASE_CODE"], s, count=1)
+          s2, n2 = re.subn(r'(?m)^([ \\t]*versionName\\s+)[\\"\'].*?[\\"\']', lambda m: m.group(1)+'"'+os.environ["RELEASE_VERSION"]+'"', s2, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit("Could not safely locate exactly one versionCode and versionName in app/build.gradle.")
+          p.write_text(s2)
+          PY
+
+      - name: Build release APK and App Bundle
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleRelease bundleRelease
+
+      - name: Decode permanent keystore
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/lexora-release.jks"
+          test -s "$RUNNER_TEMP/lexora-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/lexora-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+
+      - name: Align and sign APK; sign AAB
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          APK="$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -1)"
+          AAB="$(find android/app/build/outputs/bundle/release -name '*.aab' -type f | head -1)"
+          test -n "$APK" && test -n "$AAB"
+          mkdir -p dist
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$APK" dist/Lexora-${{ steps.version.outputs.tag }}-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/lexora-release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out dist/Lexora-${{ steps.version.outputs.tag }}.apk dist/Lexora-${{ steps.version.outputs.tag }}-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs dist/Lexora-${{ steps.version.outputs.tag }}.apk
+          jarsigner -keystore "$RUNNER_TEMP/lexora-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -signedjar dist/Lexora-${{ steps.version.outputs.tag }}.aab "$AAB" "$ANDROID_KEY_ALIAS"
+          jarsigner -verify -verbose -certs dist/Lexora-${{ steps.version.outputs.tag }}.aab
+          rm dist/*-aligned.apk
+          "$BUILD_TOOLS/aapt" dump badging dist/Lexora-${{ steps.version.outputs.tag }}.apk | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1 > dist/application-id.txt
+          test -s dist/application-id.txt
+          sha256sum dist/Lexora-${{ steps.version.outputs.tag }}.apk | awk '{print $1}' > dist/apk-sha256.txt
+
+      - name: Create direct-update manifest
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          apk = next(Path("dist").glob("Lexora-*.apk"))
+          app_id = Path("dist/application-id.txt").read_text().strip()
+          manifest = {
+            "app": "Lexora",
+            "packageName": app_id,
+            "version": os.environ["RELEASE_VERSION"],
+            "versionCode": int(os.environ["RELEASE_CODE"]),
+            "releaseTag": os.environ["RELEASE_TAG"],
+            "apk": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['RELEASE_TAG']}/{apk.name}",
+            "sha256": hashlib.sha256(apk.read_bytes()).hexdigest()
+          }
+          Path("dist/latest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          PY
+
+      - name: Publish GitHub release and direct APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Lexora ${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          files: |
+            dist/Lexora-${{ steps.version.outputs.tag }}.apk
+            dist/Lexora-${{ steps.version.outputs.tag }}.aab
+            dist/latest.json
+            dist/apk-sha256.txt
+
+      - name: Publish App Bundle to Google Play internal track
+        if: env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.version.outputs.tag != '' && ' ' || ' ' }}
+          releaseFiles: dist/Lexora-${{ steps.version.outputs.tag }}.aab
+          track: internal
+          status: completed
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/lexora-release.jks"
