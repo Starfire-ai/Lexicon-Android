@@ -122,7 +122,25 @@ jobs:
                 const get = document.createElement("button");
                 get.textContent = "Get update";
                 get.style.cssText = "border:0;border-radius:10px;padding:9px 12px;background:#f5bd28;color:#10204a;font-weight:700";
-                get.onclick = () => { window.open(release.html_url, "_system"); };
+                get.onclick = async () => {
+            get.disabled = true; get.textContent = "Preparing…";
+            try {
+              const asset = (release.assets || []).find(a => a.name === "latest.json");
+              if (!asset) throw new Error("The update manifest is missing from this release.");
+              const mr = await fetch(asset.browser_download_url, { cache: "no-store" });
+              if (!mr.ok) throw new Error("Could not retrieve update details.");
+              const manifest = await mr.json();
+              if (!manifest.apk || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || "")) throw new Error("The update details are invalid.");
+              const updater = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LexoraUpdater;
+              if (!updater) throw new Error("The installer component is unavailable in this app build.");
+              get.textContent = "Downloading…";
+              await updater.downloadAndInstall({ url: manifest.apk, sha256: manifest.sha256 });
+              get.textContent = "Opening installer…";
+            } catch (e) {
+              get.disabled = false; get.textContent = "Try update";
+              alert(e && e.message ? e.message : "Update could not be started.");
+            }
+          };
                 const later = document.createElement("button");
                 later.textContent = "×";
                 later.setAttribute("aria-label", "Dismiss update notice");
@@ -226,6 +244,113 @@ jobs:
           </vector>
           ''')
           PY
+
+      - name: Add native APK updater
+        run: |
+          set -euo pipefail
+          APP_SRC="android/app/src/main"
+          JAVA_DIR="$APP_SRC/java/com/lexicon/wordgames"
+          mkdir -p "$JAVA_DIR" "$APP_SRC/res/xml"
+          cat > "$JAVA_DIR/LexoraUpdaterPlugin.java" <<'JAVA'
+          package com.lexicon.wordgames;
+
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.provider.Settings;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.*;
+          import com.getcapacitor.annotation.*;
+          import java.io.*;
+          import java.net.*;
+          import java.security.MessageDigest;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          @CapacitorPlugin(name = "LexoraUpdater")
+          public class LexoraUpdaterPlugin extends Plugin {
+            private final ExecutorService worker = Executors.newSingleThreadExecutor();
+
+            @PluginMethod
+            public void downloadAndInstall(PluginCall call) {
+              String url = call.getString("url");
+              String expected = call.getString("sha256");
+              if (url == null || !url.startsWith("https://") || expected == null || !expected.matches("(?i)[a-f0-9]{64}")) {
+                call.reject("Invalid update details."); return;
+              }
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                  !getContext().getPackageManager().canRequestPackageInstalls()) {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getContext().getPackageName()));
+                getActivity().startActivity(settings);
+                call.reject("Allow Lexora to install updates, then tap Update Lexora again.");
+                return;
+              }
+              worker.execute(() -> {
+                File apk = null;
+                try {
+                  URLConnection connection = new URL(url).openConnection();
+                  connection.setConnectTimeout(20000); connection.setReadTimeout(60000);
+                  connection.setRequestProperty("User-Agent", "Lexora-Android-Updater");
+                  apk = new File(getContext().getFilesDir(), "updates/Lexora-update.apk");
+                  File parent = apk.getParentFile(); if (!parent.exists() && !parent.mkdirs()) throw new IOException("Cannot create update folder.");
+                  MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                  try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(apk)) {
+                    byte[] buffer = new byte[16384]; int n;
+                    while ((n = in.read(buffer)) != -1) { digest.update(buffer, 0, n); out.write(buffer, 0, n); }
+                    out.getFD().sync();
+                  }
+                  StringBuilder actual = new StringBuilder();
+                  for (byte b : digest.digest()) actual.append(String.format("%02x", b));
+                  if (!actual.toString().equalsIgnoreCase(expected)) throw new SecurityException("Downloaded update failed its SHA-256 check.");
+                  Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
+                  Intent install = new Intent(Intent.ACTION_VIEW);
+                  install.setDataAndType(uri, "application/vnd.android.package-archive");
+                  install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                  getContext().startActivity(install);
+                  call.resolve();
+                } catch (Exception e) {
+                  if (apk != null) apk.delete();
+                  call.reject("Update failed: " + e.getMessage(), e);
+                }
+              });
+            }
+          }
+          JAVA
+          cat > "$APP_SRC/res/xml/lexora_file_paths.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <files-path name="lexora_updates" path="updates/" />
+          </paths>
+          XML
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          if "android.permission.REQUEST_INSTALL_PACKAGES" not in text:
+              text = text.replace("<application", '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\\n    <application', 1)
+          provider = """        <provider
+                      android:name="androidx.core.content.FileProvider"
+                      android:authorities="${applicationId}.fileprovider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                      <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                          android:resource="@xml/lexora_file_paths" />
+                  </provider>"""
+          if "androidx.core.content.FileProvider" not in text:
+              text = text.replace("</application>", provider + "\\n    </application>", 1)
+          manifest.write_text(text)
+          candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(candidates) != 1: raise SystemExit("Could not uniquely locate MainActivity.java")
+          main = candidates[0]
+          code = main.read_text()
+          if "LexoraUpdaterPlugin" not in code:
+              code = re.sub(r"(import com\\.getcapacitor\\.BridgeActivity;)", r"\\1\\nimport com.lexicon.wordgames.LexoraUpdaterPlugin;", code, count=1)
+              code = code.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(android.os.Bundle savedInstanceState) {\\n        registerPlugin(LexoraUpdaterPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }")
+              main.write_text(code)
+          PY
+
       - name: Build release APK
         working-directory: android
         run: |
