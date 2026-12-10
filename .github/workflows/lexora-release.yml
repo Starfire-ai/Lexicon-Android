@@ -339,15 +339,15 @@ jobs:
                           android:resource="@xml/lexora_file_paths" />
                   </provider>"""
           if "androidx.core.content.FileProvider" not in text:
-              text = text.replace("</application>", provider + "\\n    </application>", 1)
+              text = text.replace("</application>", provider + "\n    </application>", 1)
           manifest.write_text(text)
           candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if len(candidates) != 1: raise SystemExit("Could not uniquely locate MainActivity.java")
           main = candidates[0]
           code = main.read_text()
           if "LexoraUpdaterPlugin" not in code:
-              code = re.sub(r"(import com\\.getcapacitor\\.BridgeActivity;)", r"\\1\\nimport com.lexicon.wordgames.LexoraUpdaterPlugin;", code, count=1)
-              code = code.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(android.os.Bundle savedInstanceState) {\\n        registerPlugin(LexoraUpdaterPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }")
+              code = re.sub(r"(import com\.getcapacitor\.BridgeActivity;)", r"\1\nimport com.lexicon.wordgames.LexoraUpdaterPlugin;", code, count=1)
+              code = code.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(LexoraUpdaterPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
               main.write_text(code)
           PY
 
