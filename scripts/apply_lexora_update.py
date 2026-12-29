@@ -52,6 +52,29 @@ for rel in ("src/games1.js", "www/index.html"):
         raise SystemExit(f"Could not locate Word Connect path renderer in {rel}; refusing an unsafe edit.")
     p.write_text(s, encoding="utf-8")
 
+# Give every game a concise identity line and its own accent context in the stage header.
+shell = ROOT / "src/shell.js"
+shell_text = shell.read_text(encoding="utf-8")
+stage_line = "  $('#stage-title').textContent = m.name; $('#stage-level').innerHTML ="
+if stage_line in shell_text:
+    shell_text = shell_text.replace(stage_line, "  $('#stage-title').textContent = m.name;\n  $('#stage').dataset.game = id; $('#stage').style.setProperty('--b', c[1]);\n  const stageSubtitle = $('#stage-subtitle'); if (stageSubtitle) stageSubtitle.textContent = m.sub;\n  $('#stage-level').innerHTML =", 1)
+elif "stageSubtitle = $('#stage-subtitle')" not in shell_text:
+    raise SystemExit("Could not locate the shared game-stage header.")
+shell.write_text(shell_text, encoding="utf-8")
+
+html_path = ROOT / "www/index.html"
+html_text = html_path.read_text(encoding="utf-8")
+title_markup = '<h2 id="stage-title" class="font-editorial text-lg text-ink leading-tight truncate"></h2><button id="stage-level"'
+title_replacement = '<h2 id="stage-title" class="font-editorial text-lg text-ink leading-tight truncate"></h2><p id="stage-subtitle" class="stage-subtitle"></p><button id="stage-level"'
+if title_markup in html_text:
+    html_text = html_text.replace(title_markup, title_replacement, 1)
+elif 'id="stage-subtitle"' not in html_text:
+    raise SystemExit("Could not locate the shared game-stage title markup.")
+html_text = html_text.replace("Lexicon is a fully offline app. It does not collect, send or share any personal data.", "Lexora keeps games, dictionary content and saved progress on your device. It does not use accounts, analytics or advertising.")
+html_text = html_text.replace("There is no account, no advertising and no analytics. The app does not connect to the internet.", "An internet connection is used only when you manually check for or download an app update.")
+html_text = html_text.replace("'No. Every game, the dictionary and the music work fully offline.'", "'The games, dictionary and music work offline. Checking for or downloading an app update requires an internet connection.'")
+html_path.write_text(html_text, encoding="utf-8")
+
 # Add a restrained visual refinement layer; preserve the app's existing blue/purple identity.
 css = r"""
 /* Lexora 1.3 — polished shared game and navigation interactions */
