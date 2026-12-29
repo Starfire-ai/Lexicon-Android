@@ -211,8 +211,9 @@ jobs:
             mkdir -p emulator-test-results
             APK="dist/Lexora-1.3.0-signed-candidate.apk"
             PACKAGE="com.lexora.wordgames"
-            ACTIVITY="$( "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^launchable-activity: name='\\([^']*\\)'.*/\\1/p" | head -1 )"
-            test -n "$ACTIVITY"
+            ACTIVITY_NAME="$( "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^launchable-activity: name='\\([^']*\\)'.*/\\1/p" | head -1 )"
+            test -n "$ACTIVITY_NAME"
+            ACTIVITY="$PACKAGE/$ACTIVITY_NAME"
             adb install -r "$APK"
             adb shell am force-stop "$PACKAGE" || true
             adb shell am start -n "$ACTIVITY"
