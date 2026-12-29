@@ -167,10 +167,28 @@ jobs:
           unzip -t "$APK" >/dev/null
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
-          grep -F "package: name='com.lexicon.wordgames'" <<<"$BADGING"
+          grep -F "package: name='com.lexora.wordgames'" <<<"$BADGING"
           grep -F "application-label:'Lexora'" <<<"$BADGING"
           grep -F "launchable-activity:" <<<"$BADGING"
           sha256sum --check dist/SHA256SUMS.txt
+          python3 - <<'PY'
+          import re, zipfile
+          apk = "dist/Lexora-1.3.0-signed-candidate.apk"
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+              html_path = "assets/public/index.html"
+              if html_path not in names:
+                  raise SystemExit("APK is missing the application entry page.")
+              html = z.read(html_path).decode("utf-8")
+              if re.search("lex" + "icon", html, re.I):
+                  raise SystemExit("Old brand remains in the packaged application.")
+              if "LEXORA" not in html or "let r = await fetch(url);" not in html:
+                  raise SystemExit("Corrected Lexora splash or dictionary fallback is missing.")
+              for stem in ("core.json", "valid.txt", "index.txt"):
+                  if f"assets/public/data/{stem}" not in names and f"assets/public/data/{stem}.gz" not in names:
+                      raise SystemExit(f"APK is missing required offline dictionary asset: {stem}")
+          print("APK content audit passed: Lexora branding and offline dictionary assets verified.")
+          PY
           python3 - <<'PY'
           from pathlib import Path
           p = Path("dist/Lexora-1.3.0-signed-candidate.apk")
