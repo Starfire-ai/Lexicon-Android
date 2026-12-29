@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add the 12 supplied spelling-bee words to every offline dictionary index."""
 from pathlib import Path
-import gzip, json
+import gzip, json, subprocess
 
 ROOT = Path(".")
 DATA = ROOT / "www/data"
@@ -19,6 +19,13 @@ WORDS = {
     "psocoptera": (0, "An order of small insects commonly called barklice or booklice.", "Psocoptera are often found in damp places.", ["booklice", "barklice"], [], "Animals"),
     "becquerel": (0, "The SI unit of radioactive activity, equal to one nuclear decay per second.", "The activity was measured in becquerels.", [], [], "Measures"),
 }
+def ipa(word):
+    try:
+        p = subprocess.run(["espeak-ng", "-q", "--ipa=3", "-v", "en-us", word], capture_output=True, text=True, timeout=4)
+        return p.stdout.strip().replace("\\n", " ")[:80] if p.returncode == 0 else ""
+    except Exception:
+        return ""
+
 def read_gz(name, default):
     p = DATA / name
     return gzip.decompress(p.read_bytes()).decode("utf-8") if p.exists() else default
@@ -38,7 +45,7 @@ for word, (pos_id, definition, example, synonyms, antonyms, category) in WORDS.i
     if category not in cats:
         cats.append(category)
     cat_id = cats.index(category)
-    sense = [pos_id, definition, example, synonyms, antonyms, cat_id]
+    pron = ipa(word)\n    sense = [pos_id, definition, example, synonyms, antonyms, cat_id, pron]
     index.add(word)
     valid.add(word)
     shard_path = DATA / f"dict-{word[0]}.json.gz"
@@ -47,7 +54,7 @@ for word, (pos_id, definition, example, synonyms, antonyms, category) in WORDS.i
     shard.sort(key=lambda x: x[0])
     write_gz(shard_path.name, json.dumps(shard, separators=(",", ":"), ensure_ascii=False))
     if word not in existing_core:
-        entries.append([word, 3, pos_id, definition[:130], example[:110], synonyms[:3], antonyms[:2], cat_id])
+        entries.append([word, 3, pos_id, definition[:130], example[:110], synonyms[:3], antonyms[:2], cat_id, pron])
     added.append(word)
 core["cats"] = cats
 core["e"] = entries
