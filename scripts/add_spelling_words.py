@@ -39,22 +39,24 @@ existing_core = {e[0] for e in entries}
 index = set(filter(None, read_gz("index.txt.gz", "").splitlines()))
 valid = set(filter(None, read_gz("valid.txt.gz", "").splitlines()))
 added = []
+ADVANCED = {"bromocriptine", "feldenkrais", "olestra", "psocoptera", "becquerel"}
 for word, (pos_id, definition, example, synonyms, antonyms, category) in WORDS.items():
     if word in index:
         continue
     if category not in cats:
         cats.append(category)
     cat_id = cats.index(category)
-    pron = ipa(word)\n    sense = [pos_id, definition, example, synonyms, antonyms, cat_id, pron]
+    pron = ipa(word)\n    tier = 2 if word in ADVANCED else 3
+    sense = [pos_id, definition, example, synonyms, antonyms, cat_id, pron]
     index.add(word)
     valid.add(word)
     shard_path = DATA / f"dict-{word[0]}.json.gz"
     shard = json.loads(read_gz(shard_path.name, "[]"))
-    shard.append([word, 3, [sense]])
+    shard.append([word, tier, [sense]])
     shard.sort(key=lambda x: x[0])
     write_gz(shard_path.name, json.dumps(shard, separators=(",", ":"), ensure_ascii=False))
     if word not in existing_core:
-        entries.append([word, 3, pos_id, definition[:130], example[:110], synonyms[:3], antonyms[:2], cat_id, pron])
+        entries.append([word, tier, pos_id, definition[:130], example[:110], synonyms[:3], antonyms[:2], cat_id, pron])
     added.append(word)
 core["cats"] = cats
 core["e"] = entries
