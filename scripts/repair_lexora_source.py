@@ -91,7 +91,7 @@ for p in ROOT.rglob("*"):
     except (UnicodeDecodeError, OSError):
         continue
     before = s
-    s = s.replace("com.lexicon.wordgames", "com.lexora.wordgames")
+    s = s.replace("com.lexicon.wordgames", "com.lexora.wordgames")\n    s = s.replace("com/lexicon/wordgames", "com/lexora/wordgames")
     s = re.sub("lexicon", "Lexora", s, flags=re.I)
     if p.name == "configure_android.py":
         s = s.replace("com.Lexora.wordgames", "com.lexora.wordgames")
