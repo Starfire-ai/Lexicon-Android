@@ -46,7 +46,8 @@ for word, (pos_id, definition, example, synonyms, antonyms, category) in WORDS.i
     if category not in cats:
         cats.append(category)
     cat_id = cats.index(category)
-    pron = ipa(word)\n    tier = 2 if word in ADVANCED else 3
+    pron = ipa(word)
+    tier = 2 if word in ADVANCED else 3
     sense = [pos_id, definition, example, synonyms, antonyms, cat_id, pron]
     index.add(word)
     valid.add(word)
