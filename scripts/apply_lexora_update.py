@@ -31,18 +31,18 @@ template_text = template.read_text(encoding="utf-8").replace("Lexicon", "Lexora"
 template.write_text(template_text, encoding="utf-8")
 
 # Keep the Word Connect gesture path smooth while retaining the original selection logic.
-old_path = """    path.forEach((i, k) => { const r = nodes[i].getBoundingClientRect(); const x = r.left - b.left + 22, y = r.top - b.top + 22; d += (k ? 'L' : 'M') + x + ' ' + y; });
-    svg.innerHTML = d ? \`<path d="\${d}" fill="none" stroke="#6F55FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>\` : '';"""
-new_path = """    const pts = path.map((i) => { const r = nodes[i].getBoundingClientRect(); return { x: r.left - b.left + 22, y: r.top - b.top + 22 }; });
+old_path = r"""    path.forEach((i, k) => { const r = nodes[i].getBoundingClientRect(); const x = r.left - b.left + 22, y = r.top - b.top + 22; d += (k ? 'L' : 'M') + x + ' ' + y; });
+    svg.innerHTML = d ? `<path d="${d}" fill="none" stroke="#6F55FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>` : '';"""
+new_path = r"""    const pts = path.map((i) => { const r = nodes[i].getBoundingClientRect(); return { x: r.left - b.left + 22, y: r.top - b.top + 22 }; });
     if (pts.length) {
-      d = \`M \${pts[0].x} \${pts[0].y}\`;
+      d = `M ${pts[0].x} ${pts[0].y}`;
       for (let i = 1; i < pts.length - 1; i++) {
         const mid = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
-        d += \` Q \${pts[i].x} \${pts[i].y} \${mid.x} \${mid.y}\`;
+        d += ` Q ${pts[i].x} ${pts[i].y} ${mid.x} ${mid.y}`;
       }
-      if (pts.length > 1) d += \` L \${pts[pts.length - 1].x} \${pts[pts.length - 1].y}\`;
+      if (pts.length > 1) d += ` L ${pts[pts.length - 1].x} ${pts[pts.length - 1].y}`;
     }
-    svg.innerHTML = d ? \`<path d="\${d}" fill="none" stroke="#6F55FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/><path d="\${d}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>\` : '';"""
+    svg.innerHTML = d ? `<path d="${d}" fill="none" stroke="#6F55FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/><path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>` : '';"""
 for rel in ("src/games1.js", "www/index.html"):
     p = ROOT / rel
     s = p.read_text(encoding="utf-8")
