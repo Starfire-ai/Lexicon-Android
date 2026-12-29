@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 root = Path("resources")
-source = Image.open(root / "icon.png").convert("RGBA")
+source = Image.open(root / "icon-source.jpg").convert("RGBA")
 if source.width != source.height:
     side = min(source.size)
     left = (source.width - side) // 2
@@ -12,6 +12,9 @@ if source.width != source.height:
     source = source.crop((left, top, left + side, top + side))
 source = source.resize((1024, 1024), Image.Resampling.LANCZOS)
 source.save(root / "icon.png", format="PNG", optimize=True)
+store = Path("store")
+store.mkdir(exist_ok=True)
+source.resize((512, 512), Image.Resampling.LANCZOS).save(store / "icon-512.png", format="PNG", optimize=True)
 
 # Keep the complete supplied mark inside Android's adaptive-icon safe area.
 foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
