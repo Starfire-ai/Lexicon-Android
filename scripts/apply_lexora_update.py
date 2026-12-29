@@ -79,6 +79,109 @@ html_path.write_text(html_text, encoding="utf-8")
 # Add a restrained visual refinement layer; preserve the app's existing blue/purple identity.
 css = r"""
 /* Lexora 1.3 — polished shared game and navigation interactions */
+/* Complete light/dark tokens and game-by-game presentation system. */
+:root {
+  color-scheme: light;
+  --bg-paper: #F5F7FC; --bg-surface: #FFFFFF; --bg-subtle: #EAF0FA;
+  --text-ink: #17243B; --text-muted: #62718A; --border-soft: #D8E1EF;
+  --glass: rgba(255,255,255,.9); --tile-bad: #AAB5C7; --glow: rgba(40,112,220,.12);
+  --panel-shadow: 0 8px 24px rgba(28,53,91,.08);
+}
+html.dark {
+  color-scheme: dark;
+  --bg-paper: #101827; --bg-surface: #19263A; --bg-subtle: #23334B;
+  --text-ink: #F2F6FF; --text-muted: #A9B8CF; --border-soft: #344760;
+  --glass: rgba(16,24,39,.91); --tile-bad: #46566E; --glow: rgba(74,139,255,.18);
+  --panel-shadow: 0 10px 28px rgba(0,0,0,.24);
+}
+body { color:var(--text-ink); background-color:var(--bg-paper); }
+.surface-card,.setting-row,.word-row,.search-box,.ws-grid,.bg-grid,.hunt-strip,.cw-cell,.sheet-panel,.lesson-card,.stage-bar,.stage-dock { color:var(--text-ink); }
+.surface-card,.setting-row,.word-row,.search-box,.ws-grid,.bg-grid,.hunt-strip { background-color:var(--bg-surface); border-color:var(--border-soft); }
+.subtle-box,.chip,.icon-btn,.dock-btn,.key,.tile,.wheel-letter,.wheel-center,.bg-cell,.hunt-cell,.ws-cell,.lvl-btn { color:var(--text-ink); border-color:var(--border-soft); }
+.text-indigo-600,.text-emerald-600 { color: color-mix(in srgb, #3687D8 78%, var(--text-ink)) !important; }
+html.dark .text-indigo-600 { color:#A9A0FF !important; }
+html.dark .text-emerald-600 { color:#56D9B0 !important; }
+html.dark .text-slate-900, html.dark .text-gray-900 { color:var(--text-ink) !important; }
+html.dark .bg-white { background-color:var(--bg-surface) !important; }
+.stage { background-color:var(--bg-paper); }
+.stage-bar,.stage-dock { background:var(--glass); }
+#game-mount { color:var(--text-ink); }
+#game-mount .surface-card { background:var(--bg-surface); border-color:var(--border-soft); }
+#game-mount .subtle-box { background:var(--bg-subtle); border-color:var(--border-soft); }
+#game-mount .text-muted { color:var(--text-muted) !important; }
+#game-mount .text-ink { color:var(--text-ink) !important; }
+#game-mount .bg-indigo-600 { background:linear-gradient(145deg,var(--game-accent),var(--game-accent-dark)) !important; }
+.stage[data-game] {
+  --game-accent: var(--a,#5578E8); --game-accent-dark: var(--b,#304EB2);
+  background-image: radial-gradient(560px 260px at 95% 0%,color-mix(in srgb,var(--game-accent) 20%,transparent),transparent 72%), radial-gradient(440px 220px at 0% 100%,color-mix(in srgb,var(--game-accent-dark) 12%,transparent),transparent 74%);
+}
+.stage[data-game] .stage-bar { border-bottom-color:color-mix(in srgb,var(--game-accent) 24%,var(--border-soft)); }
+.stage[data-game] .level-pill { color:var(--game-accent); }
+.stage[data-game] .ws-grid,.stage[data-game] .bg-grid,.stage[data-game] .hunt-strip { box-shadow:var(--panel-shadow); }
+.stage[data-game] .tile,.stage[data-game] .key,.stage[data-game] .cw-cell,.stage[data-game] .bg-cell,.stage[data-game] .wheel-letter { border-radius:12px; }
+.stage[data-game] .tile.sel,.stage[data-game] .wheel-letter.on,.stage[data-game] .bg-cell.on,.stage[data-game] .ws-cell.ws-active {
+  background:linear-gradient(145deg,var(--game-accent),var(--game-accent-dark)); border-color:var(--game-accent-dark);
+  box-shadow:0 5px 13px color-mix(in srgb,var(--game-accent) 26%,transparent);
+}
+.stage[data-game] .cw-cell.run { background:color-mix(in srgb,var(--game-accent) 16%,var(--bg-surface)); }
+.stage[data-game] .cw-cell.cur { background:var(--game-accent); border-color:var(--game-accent-dark); color:#fff; }
+.stage[data-game] .cg-cell.sel { background:color-mix(in srgb,var(--game-accent) 20%,transparent); border-bottom-color:var(--game-accent); }
+.stage[data-game] .wheel { border-color:color-mix(in srgb,var(--game-accent) 48%,var(--border-soft)); }
+.stage[data-game] .wheel-letter.on { color:#fff; }
+.stage[data-game] .wheel-letter.center-l { background:linear-gradient(145deg,#FFD36B,#F3A51B); color:#352100; border-color:#D38A0B; }
+.stage[data-game] .chip-time { color:var(--game-accent); }
+.stage[data-game] .ws-cell.ws-found,.stage[data-game] .hunt-cell.found { background:#159D7B; color:#fff; }
+.stage[data-game] .ws-cell.ws-error { background:#D94C5C; color:#fff; }
+.stage[data-game] .cw-cell.filled { background:#159D7B; color:#fff; border-color:#08785D; }
+.stage[data-game] .tile.good { background:linear-gradient(145deg,#24C99A,#0A8F6B); color:#fff; }
+.stage[data-game] .tile.warn { background:linear-gradient(145deg,#FFD36B,#EAA01A); color:#332100; }
+.stage[data-game] .tile.bad { background:var(--tile-bad); color:#fff; }
+
+/* Twenty individual game identities and tailored board treatments. */
+.stage[data-game="word-search"] { --game-accent:#24A7D9; --game-accent-dark:#12628F; }
+.stage[data-game="word-search"] .ws-grid { border-radius:24px; padding:10px; gap:5px; }
+.stage[data-game="word-search"] .ws-cell { border-radius:9px; font-weight:800; }
+.stage[data-game="word-guess"] { --game-accent:#20A77B; --game-accent-dark:#11664E; }
+.stage[data-game="word-guess"] #wg-b > div { gap:7px; }
+.stage[data-game="word-guess"] .tile { border-radius:10px; }
+.stage[data-game="word-connect"] { --game-accent:#8B63E8; --game-accent-dark:#5435AD; }
+.stage[data-game="word-connect"] .wheel { box-shadow:inset 0 0 0 8px color-mix(in srgb,var(--game-accent) 7%,transparent),var(--panel-shadow); }
+.stage[data-game="word-connect"] .cw-cell { border-radius:9px; }
+.stage[data-game="crossword"] { --game-accent:#D18A32; --game-accent-dark:#8B5518; }
+.stage[data-game="crossword"] .cw-cell { border-radius:5px; border-width:1.5px; }
+.stage[data-game="word-scramble"] { --game-accent:#D85D83; --game-accent-dark:#923654; }
+.stage[data-game="word-scramble"] .tile { border-radius:14px; }
+.stage[data-game="hangman"] { --game-accent:#3D91D2; --game-accent-dark:#205A91; }
+.stage[data-game="hangman"] svg { filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--game-accent) 22%,transparent)); }
+.stage[data-game="word-association"] { --game-accent:#C16DAB; --game-accent-dark:#7E3E70; }
+.stage[data-game="word-ladder"] { --game-accent:#159D7B; --game-accent-dark:#0B684F; }
+.stage[data-game="word-ladder"] .subtle-box { border-radius:20px; }
+.stage[data-game="anagrams"] { --game-accent:#C98B2D; --game-accent-dark:#855414; }
+.stage[data-game="anagrams"] .tile { border-radius:50% 50% 13px 13px; }
+.stage[data-game="boggle"] { --game-accent:#E16A48; --game-accent-dark:#9D3F2C; }
+.stage[data-game="boggle"] .bg-grid { border-radius:26px; gap:9px; padding:12px; }
+.stage[data-game="boggle"] .bg-cell { border-radius:16px; }
+.stage[data-game="word-hunt"] { --game-accent:#258D9D; --game-accent-dark:#145C6C; }
+.stage[data-game="word-hunt"] .hunt-strip { border-radius:18px; padding:8px; }
+.stage[data-game="missing-letters"] { --game-accent:#6689D9; --game-accent-dark:#3D579B; }
+.stage[data-game="missing-letters"] .tile.empty { border-width:2px; border-color:var(--game-accent); }
+.stage[data-game="cryptogram"] { --game-accent:#9876BC; --game-accent-dark:#61477F; }
+.stage[data-game="cryptogram"] .cg-cell { border-radius:10px 10px 3px 3px; }
+.stage[data-game="word-pyramid"] { --game-accent:#B88B42; --game-accent-dark:#76551E; }
+.stage[data-game="word-pyramid"] .tile { border-radius:8px 8px 16px 16px; }
+.stage[data-game="word-chain"] { --game-accent:#269A89; --game-accent-dark:#145F57; }
+.stage[data-game="word-chain"] .subtle-box { border-radius:22px; }
+.stage[data-game="word-fit"] { --game-accent:#537EC4; --game-accent-dark:#315184; }
+.stage[data-game="word-fit"] .cw-cell { border-radius:8px; }
+.stage[data-game="word-wheel"] { --game-accent:#D69A31; --game-accent-dark:#966313; }
+.stage[data-game="word-wheel"] .wheel { border-width:3px; }
+.stage[data-game="hidden-phrase"] { --game-accent:#8A6BC8; --game-accent-dark:#554080; }
+.stage[data-game="hidden-phrase"] .tile { border-radius:9px 9px 4px 4px; }
+.stage[data-game="vocab-challenge"] { --game-accent:#287FBD; --game-accent-dark:#18527E; }
+.stage[data-game="vocab-challenge"] .surface-card { border-radius:22px; box-shadow:var(--panel-shadow); }
+.stage[data-game="word-tiles"] { --game-accent:#398A65; --game-accent-dark:#22573F; }
+.stage[data-game="word-tiles"] .tile { border-radius:10px 10px 15px 15px; }
+
 /* Consistent stage header for all 20 games; retain each game's accent colour. */
 .stage { background-image: radial-gradient(760px 280px at 50% -7%, color-mix(in srgb, var(--a, #7C5CFF) 24%, transparent), transparent 74%), radial-gradient(560px 220px at 100% 100%, color-mix(in srgb, var(--b, #4B2FD6) 12%, transparent), transparent 72%); }
 .stage-subtitle { color: var(--text-muted); font-size: 10px; line-height: 1.25; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(68vw, 340px); margin-top: 1px; }
