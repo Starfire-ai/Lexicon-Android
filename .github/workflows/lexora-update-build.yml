@@ -79,6 +79,7 @@ jobs:
           python3 scripts/add_spelling_words.py
           python3 scripts/add_rare_headwords.py
           python3 scripts/add_manual_updater.py
+          python3 scripts/repair_lexora_source.py
           python3 -m py_compile scripts/*.py
           python3 - <<'PY'
           import gzip, json
@@ -153,7 +154,7 @@ jobs:
           "$BT/zipalign" -f -v 4 "$APK" dist/Lexora-1.3.0-aligned.apk
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/lexora-release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out dist/Lexora-1.3.0-signed-candidate.apk dist/Lexora-1.3.0-aligned.apk
           "$BT/apksigner" verify --verbose --print-certs dist/Lexora-1.3.0-signed-candidate.apk
-          "$BT/aapt" dump badging dist/Lexora-1.3.0-signed-candidate.apk | grep -F "package: name='com.lexicon.wordgames'"
+          "$BT/aapt" dump badging dist/Lexora-1.3.0-signed-candidate.apk | grep -F "package: name='com.lexora.wordgames'"
           sha256sum dist/Lexora-1.3.0-signed-candidate.apk > dist/SHA256SUMS.txt
           rm -f dist/Lexora-1.3.0-aligned.apk "$RUNNER_TEMP/lexora-release.jks"
 
