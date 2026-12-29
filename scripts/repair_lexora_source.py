@@ -92,7 +92,7 @@ for p in ROOT.rglob("*"):
         continue
     before = s
     s = s.replace("com.lexicon.wordgames", "com.lexora.wordgames")\n    s = s.replace("com/lexicon/wordgames", "com/lexora/wordgames")
-    s = re.sub("lexicon", "Lexora", s, flags=re.I)
+    old_brand = "lex" + "icon"\n    s = re.sub(old_brand, "Lexora", s, flags=re.I)
     if p.name == "configure_android.py":
         s = s.replace("com.Lexora.wordgames", "com.lexora.wordgames")
     if s != before:
@@ -118,7 +118,7 @@ hits = []
 for p in ROOT.rglob("*"):
     if p.is_file() and p.suffix.lower() in code_suffixes and not any(x in {".git","node_modules","build","dist"} for x in p.parts):
         try:
-            if re.search(r"lexicon", p.read_text(encoding="utf-8"), re.I):
+            if re.search(old_brand, p.read_text(encoding="utf-8"), re.I):
                 hits.append(str(p))
         except (UnicodeDecodeError, OSError):
             pass
