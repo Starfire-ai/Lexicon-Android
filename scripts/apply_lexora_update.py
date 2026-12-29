@@ -265,6 +265,26 @@ for rel in ("src/core.js", "www/index.html"):
             raise SystemExit(f"Could not safely add pronunciation display in {rel}: {old[:50]}")
     p.write_text(s, encoding="utf-8")
 
+# Verify the approved game/theme coverage at build time.
+expected_games = {
+    'word-search', 'word-guess', 'word-connect', 'crossword', 'word-scramble',
+    'hangman', 'word-association', 'word-ladder', 'anagrams', 'boggle',
+    'word-hunt', 'missing-letters', 'cryptogram', 'word-pyramid', 'word-chain',
+    'word-fit', 'word-wheel', 'hidden-phrase', 'vocab-challenge', 'word-tiles',
+}
+import re
+game_sources = '\\n'.join((ROOT / f'src/games{i}.js').read_text(encoding='utf-8') for i in (1, 2, 3))
+registered = set(re.findall(r"reg\\('([^']+)'", game_sources))
+if registered != expected_games:
+    raise SystemExit(f'Game registration mismatch: missing={sorted(expected_games-registered)}, extra={sorted(registered-expected_games)}')
+if 'html.dark' not in css or '--bg-paper: #F5F7FC' not in css or '--bg-paper: #101827' not in css:
+    raise SystemExit('Complete light/dark theme tokens are missing.')
+for game_id in expected_games:
+    if f'.stage[data-game="{game_id}"]' not in css:
+        raise SystemExit(f'Game-specific visual treatment missing: {game_id}')
+if 'stage.dataset.game = id' not in shell_text or 'stageSubtitle' not in shell_text:
+    raise SystemExit('Shared game-stage identity context is missing.')
+
 # Preserve all existing dictionary shards, game registrations, save key and launcher resources.
 core = (ROOT / "src/core.js").read_text(encoding="utf-8")
 if "const SAVE_KEY = 'lexicon_v4';" not in core:
