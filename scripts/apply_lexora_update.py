@@ -282,7 +282,7 @@ if 'html.dark' not in css or '--bg-paper: #F5F7FC' not in css or '--bg-paper: #1
 for game_id in expected_games:
     if f'.stage[data-game="{game_id}"]' not in css:
         raise SystemExit(f'Game-specific visual treatment missing: {game_id}')
-if 'stage.dataset.game = id' not in shell_text or 'stageSubtitle' not in shell_text:
+if "$('#stage').dataset.game = id" not in shell_text or 'stageSubtitle' not in shell_text:
     raise SystemExit('Shared game-stage identity context is missing.')
 
 # Preserve all existing dictionary shards, game registrations, save key and launcher resources.
