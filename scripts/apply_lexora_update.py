@@ -55,6 +55,7 @@ for rel in ("src/games1.js", "www/index.html"):
 # Give every game a concise identity line and its own accent context in the stage header.
 shell = ROOT / "src/shell.js"
 shell_text = shell.read_text(encoding="utf-8")
+shell_text = shell_text.replace("'No. Every game, the dictionary and the music work fully offline.'", "'The games, dictionary and music work offline. Checking for or downloading an app update requires an internet connection.'")
 stage_line = "  $('#stage-title').textContent = m.name; $('#stage-level').innerHTML ="
 if stage_line in shell_text:
     shell_text = shell_text.replace(stage_line, "  $('#stage-title').textContent = m.name;\n  $('#stage').dataset.game = id; $('#stage').style.setProperty('--b', c[1]);\n  const stageSubtitle = $('#stage-subtitle'); if (stageSubtitle) stageSubtitle.textContent = m.sub;\n  $('#stage-level').innerHTML =", 1)
@@ -78,6 +79,14 @@ html_path.write_text(html_text, encoding="utf-8")
 # Add a restrained visual refinement layer; preserve the app's existing blue/purple identity.
 css = r"""
 /* Lexora 1.3 — polished shared game and navigation interactions */
+/* Consistent stage header for all 20 games; retain each game's accent colour. */
+.stage { background-image: radial-gradient(760px 280px at 50% -7%, color-mix(in srgb, var(--a, #7C5CFF) 24%, transparent), transparent 74%), radial-gradient(560px 220px at 100% 100%, color-mix(in srgb, var(--b, #4B2FD6) 12%, transparent), transparent 72%); }
+.stage-subtitle { color: var(--text-muted); font-size: 10px; line-height: 1.25; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(68vw, 340px); margin-top: 1px; }
+.stage-bar > div:first-of-type { min-width: 0; }
+#game-mount { overscroll-behavior: contain; }
+#game-mount > * { animation: lexoraGameEnter .22s ease-out both; }
+@keyframes lexoraGameEnter { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
 :root {
   --lexora-focus: #8b78ff;
   --lexora-ease: cubic-bezier(.2,.75,.25,1);
