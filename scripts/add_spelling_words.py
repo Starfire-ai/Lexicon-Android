@@ -61,4 +61,4 @@ core["e"] = entries
 write_gz("core.json.gz", json.dumps(core, separators=(",", ":"), ensure_ascii=False))
 write_gz("index.txt.gz", "\n".join(sorted(index)))
 write_gz("valid.txt.gz", "\n".join(sorted(valid)))
-print("Spelling-bee dictionary entries added:", ", ".join(added) if added else "none (already present)")
+print("Additional vocabulary entries added:", ", ".join(added) if added else "none (already present)")
