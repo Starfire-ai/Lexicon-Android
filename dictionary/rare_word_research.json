@@ -1,0 +1,25 @@
+{
+  "source": "Phrontistery Compendium of Lost Words (A-E, F-M, N-R)",
+  "url": [
+    "https://www.phrontistery.info/clw1.html",
+    "https://www.phrontistery.info/clw2.html",
+    "https://www.phrontistery.info/clw3.html"
+  ],
+  "entries": {
+    "acrasial": {
+      "pos": "adj",
+      "definition": "ill-regulated; ill-tempered",
+      "sourceExample": "The acrasial judge was known for her rants against younger lawyers."
+    },
+    "fabrefaction": {
+      "pos": "n",
+      "definition": "act of fashioning or making a work of art",
+      "sourceExample": "The sculptor felt that fabrefaction was more important than the end result."
+    },
+    "namelings": {
+      "pos": "npl",
+      "definition": "persons bearing the same name",
+      "sourceExample": "The namelings Martin Luther and Dr. King shared a concern with political reform."
+    }
+  }
+}
