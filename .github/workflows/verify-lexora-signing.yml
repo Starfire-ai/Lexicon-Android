@@ -1,0 +1,42 @@
+name: Verify Lexora signing credentials
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-signing:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Validate signing secrets and keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret: ${name}"
+              exit 1
+            fi
+          done
+          if [[ "$ANDROID_KEY_ALIAS" != "lexora-release" ]]; then
+            echo "::error::The configured alias is not lexora-release."
+            exit 1
+          fi
+          umask 077
+          KEYSTORE="$RUNNER_TEMP/lexora-signing-check.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          printf 'Lexora signing verification probe\n' > "$RUNNER_TEMP/probe.txt"
+          jar --create --file "$RUNNER_TEMP/probe.jar" -C "$RUNNER_TEMP" probe.txt
+          jarsigner -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -signedjar "$RUNNER_TEMP/probe-signed.jar" "$RUNNER_TEMP/probe.jar" "$ANDROID_KEY_ALIAS" >/dev/null
+          jarsigner -verify "$RUNNER_TEMP/probe-signed.jar" >/dev/null
+          rm -f "$KEYSTORE" "$RUNNER_TEMP/probe.txt" "$RUNNER_TEMP/probe.jar" "$RUNNER_TEMP/probe-signed.jar"
+          echo "Signing keystore, alias, store password, and key password verified."
