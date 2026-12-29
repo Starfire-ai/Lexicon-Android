@@ -22,7 +22,13 @@ for rel in ("src/shell.js", "www/index.html"):
     elif "Check for updates" not in s:
         raise SystemExit(f"Could not locate the expected Share Lexicon row in {rel}; refusing an unsafe edit.")
     s = s.replace("About Lexicon", "About Lexora")
+    s = s.replace("Lexicon", "Lexora")
     p.write_text(s, encoding="utf-8")
+
+# Update the source template's visible app branding as well.
+template = ROOT / "template.html"
+template_text = template.read_text(encoding="utf-8").replace("Lexicon", "Lexora")
+template.write_text(template_text, encoding="utf-8")
 
 # Keep the Word Connect gesture path smooth while retaining the original selection logic.
 old_path = """    path.forEach((i, k) => { const r = nodes[i].getBoundingClientRect(); const x = r.left - b.left + 22, y = r.top - b.top + 22; d += (k ? 'L' : 'M') + x + ' ' + y; });
