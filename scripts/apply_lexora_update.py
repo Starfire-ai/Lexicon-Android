@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Apply the approved Lexora 1.3.0 source updates safely and idempotently."""
+from pathlib import Path
+import json
+
+ROOT = Path(".")
+config_path = ROOT / "capacitor.config.json"
+config = json.loads(config_path.read_text(encoding="utf-8"))
+if config.get("appId") != "com.lexicon.wordgames":
+    raise SystemExit("Refusing to change unexpected Android package ID.")
+config["appName"] = "Lexora"
+config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+
+# Remove the old sharing row and replace it with an explicit manual update check.
+old_share = """  box.appendChild(linkRow('Share Lexicon', 'Tell a friend', async () => { try { if (navigator.share) await navigator.share({ title: 'Lexicon', text: 'Try Lexicon: 20 offline word games that teach you real vocabulary.' }); else toast('Sharing is not available on this device'); } catch (e) {} }));"""
+new_update = """  sec('Updates'); box.appendChild(linkRow('Check for updates', 'Check whether a newer Lexora version is available', () => { if (window.lexoraCheckForUpdates) window.lexoraCheckForUpdates(); else toast('Update checking is unavailable in this build', 'neutral'); }));"""
+for rel in ("src/shell.js", "www/index.html"):
+    p = ROOT / rel
+    s = p.read_text(encoding="utf-8")
+    if old_share in s:
+        s = s.replace(old_share, new_update, 1)
+    elif "Check for updates" not in s:
+        raise SystemExit(f"Could not locate the expected Share Lexicon row in {rel}; refusing an unsafe edit.")
+    s = s.replace("About Lexicon", "About Lexora")
+    p.write_text(s, encoding="utf-8")
+
+# Keep the Word Connect gesture path smooth while retaining the original selection logic.
+old_path = """    path.forEach((i, k) => { const r = nodes[i].getBoundingClientRect(); const x = r.left - b.left + 22, y = r.top - b.top + 22; d += (k ? 'L' : 'M') + x + ' ' + y; });
+    svg.innerHTML = d ? \`<path d="\${d}" fill="none" stroke="#6F55FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>\` : '';"""
+new_path = """    const pts = path.map((i) => { const r = nodes[i].getBoundingClientRect(); return { x: r.left - b.left + 22, y: r.top - b.top + 22 }; });
+    if (pts.length) {
+      d = \`M \${pts[0].x} \${pts[0].y}\`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mid = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
+        d += \` Q \${pts[i].x} \${pts[i].y} \${mid.x} \${mid.y}\`;
+      }
+      if (pts.length > 1) d += \` L \${pts[pts.length - 1].x} \${pts[pts.length - 1].y}\`;
+    }
+    svg.innerHTML = d ? \`<path d="\${d}" fill="none" stroke="#6F55FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/><path d="\${d}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>\` : '';"""
+for rel in ("src/games2.js", "www/index.html"):
+    p = ROOT / rel
+    s = p.read_text(encoding="utf-8")
+    if old_path in s:
+        s = s.replace(old_path, new_path, 1)
+    elif "const pts = path.map((i)" not in s:
+        raise SystemExit(f"Could not locate Word Connect path renderer in {rel}; refusing an unsafe edit.")
+    p.write_text(s, encoding="utf-8")
+
+# Add a restrained visual refinement layer; preserve the app's existing blue/purple identity.
+css = r"""
+/* Lexora 1.3 — consistent premium interaction refinement */
+:root {
+  --lexora-focus: #8b78ff;
+  --lexora-ease: cubic-bezier(.2,.75,.25,1);
+}
+button, a, .surface-card, .setting-row, .game-card, .wheel-letter {
+  transition: transform .18s var(--lexora-ease), box-shadow .18s var(--lexora-ease),
+    background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+button:active, .setting-row:active { transform: scale(.985); }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 3px solid var(--lexora-focus); outline-offset: 3px;
+}
+.surface-card, .setting-row {
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border-soft) 75%, transparent);
+}
+.game-card:active { transform: translateY(1px) scale(.99); }
+.wheel-letter.on {
+  transform: scale(1.09);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #8b78ff 24%, transparent), 0 7px 18px #20145b35;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+"""
+for rel in ("style.css",):
+    p = ROOT / rel
+    s = p.read_text(encoding="utf-8")
+    if "Lexora 1.3 — consistent premium interaction refinement" not in s:
+        p.write_text(s.rstrip() + "\n\n" + css, encoding="utf-8")
+
+# The built www/index.html contains the compiled CSS. Append the same refinement there.
+p = ROOT / "www/index.html"
+s = p.read_text(encoding="utf-8")
+if "Lexora 1.3 — consistent premium interaction refinement" not in s:
+    marker = "</style>"
+    pos = s.rfind(marker)
+    if pos < 0:
+        raise SystemExit("Could not find compiled style closing tag.")
+    s = s[:pos] + css + "\n" + s[pos:]
+p.write_text(s, encoding="utf-8")
+
+# Preserve all existing dictionary shards, game registrations, save key and launcher resources.
+core = (ROOT / "src/core.js").read_text(encoding="utf-8")
+if "const SAVE_KEY = 'lexicon_v4';" not in core:
+    raise SystemExit("Save key changed unexpectedly; refusing to continue.")
+if not (ROOT / "resources/icon.png").is_file():
+    raise SystemExit("Original launcher icon asset is missing.")
+if not (ROOT / "www/data/core.json.gz").is_file():
+    raise SystemExit("Original offline dictionary data is missing.")
+
+print("Lexora source patch applied: branding, manual-update entry, Word Connect path, interaction polish.")
+print("Preserved: package ID, save key, original icon, offline dictionary assets and game source.")
