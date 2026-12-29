@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lexora-update-candidate
+  group: lexora-update-candidate-final
   cancel-in-progress: true
 
 jobs:
