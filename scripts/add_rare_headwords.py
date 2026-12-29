@@ -149,10 +149,14 @@ def category(defn):
         if any(k in d for k in keys):return c
     return "General"
 def generated_example(word,pos,definition):
-    if pos==1:return f"The old text uses “{word}” to mean {definition.rstrip('.')}."
-    if pos==2:return f"The writer chose “{word}” to describe the scene."
-    if pos==3:return f"The author used “{word}” to show how the action was performed."
-    return f"The glossary records “{word}” as a term for {definition.rstrip('.')}."
+    sense = definition.rstrip(".")
+    if pos==1:
+        return f"The historical account uses the verb “{word}” for the act of {sense}."
+    if pos==2:
+        return f"The archivist described the object as “{word}”, meaning it was {sense}."
+    if pos==3:
+        return f"The narrator used “{word}” to describe an action performed {sense}."
+    return f"The manuscript mentions “{word}”, a term for {sense}."
 def make_entry(word):
     item=RESEARCH.get(word)
     if item:
