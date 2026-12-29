@@ -66,7 +66,7 @@ elif "let r = await fetch(url);" not in html:
 # Replace both the boot splash and home hero's seven-letter legacy wordmark.
 tiles = """<span class="hero-tile" style="--c:#6F55FF;--ce:#4330B8;--r:-3deg;--i:0">L<small>1</small></span><span class="hero-tile" style="--c:#FF5A5F;--ce:#C23338;--r:2.5deg;--i:1">E<small>1</small></span><span class="hero-tile" style="--c:#FFB224;--ce:#C77F00;--r:-2deg;--i:2;color:#1A1740">X<small>8</small></span><span class="hero-tile" style="--c:#12B886;--ce:#0B7F5D;--r:3deg;--i:3">O<small>1</small></span><span class="hero-tile" style="--c:#2F9BFF;--ce:#1B6DBA;--r:-2.5deg;--i:4">R<small>1</small></span><span class="hero-tile" style="--c:#6F55FF;--ce:#4330B8;--r:2deg;--i:5">A<small>1</small></span>"""
 html, count = re.subn(r'(<div class="hero-tiles[^"]*"[^>]*>).*?(</div>)',
-                      lambda m: m.group(1) + tiles + m.group(2), html, flags=re.S)
+                      lambda m: m.group(1).replace(">", ' data-brand="LEXORA">') + tiles + m.group(2), html, flags=re.S)
 if count < 2:
     raise SystemExit(f"Expected boot and home wordmarks; updated {count}.")
 # Correct updater repository and package identity.
