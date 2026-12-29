@@ -151,12 +151,12 @@ def category(defn):
 def generated_example(word,pos,definition):
     sense = definition.rstrip(".")
     if pos==1:
-        return f"The historical account uses the verb “{word}” for the act of {sense}."
+        return f"The verb “{word}” means “{sense}”; the account describes someone carrying out that action."
     if pos==2:
-        return f"The archivist described the object as “{word}”, meaning it was {sense}."
+        return f"The writer described the scene as “{word}”, meaning it was {sense}."
     if pos==3:
-        return f"The narrator used “{word}” to describe an action performed {sense}."
-    return f"The manuscript mentions “{word}”, a term for {sense}."
+        return f"The narrator described the action as “{word}”, meaning it was done {sense}."
+    return f"The manuscript uses “{word}” when referring to {sense}."
 def make_entry(word):
     item=RESEARCH.get(word)
     if item:
