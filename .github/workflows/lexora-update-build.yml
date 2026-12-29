@@ -66,6 +66,7 @@ jobs:
           set -euo pipefail
           python3 scripts/apply_lexora_update.py
           python3 scripts/add_spelling_words.py
+          python3 scripts/add_rare_headwords.py
           python3 scripts/add_manual_updater.py
           python3 -m py_compile scripts/*.py
 
