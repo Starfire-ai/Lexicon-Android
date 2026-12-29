@@ -89,7 +89,9 @@ jobs:
           expected = json.loads(Path("dictionary/rare_word_research.json").read_text())["entries"]
           script = Path("scripts/add_rare_headwords.py").read_text()
           import re
-          block = re.search(r"WORDS = (\\[[\\s\\S]*?\\])\\nEXTRA =", script).group(1)
+          start = script.index("WORDS = ") + len("WORDS = ")
+          end = script.index("\\nEXTRA =", start)
+          block = script[start:end]
           words = json.loads(block)
           missing = [w for w in words if w not in index]
           if missing:
