@@ -37,7 +37,7 @@ new_path = """    const pts = path.map((i) => { const r = nodes[i].getBoundingCl
       if (pts.length > 1) d += \` L \${pts[pts.length - 1].x} \${pts[pts.length - 1].y}\`;
     }
     svg.innerHTML = d ? \`<path d="\${d}" fill="none" stroke="#6F55FF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/><path d="\${d}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>\` : '';"""
-for rel in ("src/games2.js", "www/index.html"):
+for rel in ("src/games1.js", "www/index.html"):
     p = ROOT / rel
     s = p.read_text(encoding="utf-8")
     if old_path in s:
