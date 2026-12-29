@@ -1,25 +1,707 @@
 {
-  "source": "Phrontistery Compendium of Lost Words (A-E, F-M, N-R)",
-  "url": [
+  "source": "Phrontistery Compendium of Lost Words, four alphabetical sections",
+  "sourceUrls": [
     "https://www.phrontistery.info/clw1.html",
     "https://www.phrontistery.info/clw2.html",
-    "https://www.phrontistery.info/clw3.html"
+    "https://www.phrontistery.info/clw3.html",
+    "https://www.phrontistery.info/clw4.html"
   ],
   "entries": {
     "acrasial": {
       "pos": "adj",
-      "definition": "ill-regulated; ill-tempered",
-      "sourceExample": "The acrasial judge was known for her rants against younger lawyers."
+      "definition": "ill-regulated; ill-tempered"
+    },
+    "addecimate": {
+      "pos": "v",
+      "definition": "to tithe"
+    },
+    "adimpleate": {
+      "pos": "v",
+      "definition": "to fill up"
+    },
+    "adnascentia": {
+      "pos": "npl",
+      "definition": "root-like branches that sprout into the earth from a plant's stem"
+    },
+    "affictitious": {
+      "pos": "adj",
+      "definition": "feigned; counterfeit"
+    },
+    "affuage": {
+      "pos": "n",
+      "definition": "right to cut wood in a forest for family fire"
+    },
+    "agonarch": {
+      "pos": "n",
+      "definition": "judge of a contest or activity"
+    },
+    "agonyclite": {
+      "pos": "n",
+      "definition": "member of a heretical sect that stood rather than kneeled while praying"
+    },
+    "airgonaut": {
+      "pos": "n",
+      "definition": "one who journeys through the air"
+    },
+    "alabandical": {
+      "pos": "adj",
+      "definition": "barbarous; stupefied from drink"
+    },
+    "albedineity": {
+      "pos": "n",
+      "definition": "whiteness"
+    },
+    "amandation": {
+      "pos": "n",
+      "definition": "act of sending away or dismissing"
+    },
+    "amarulence": {
+      "pos": "n",
+      "definition": "bitterness; spite"
+    },
+    "amorevolous": {
+      "pos": "adj",
+      "definition": "affectionate; loving"
+    },
+    "antipelargy": {
+      "pos": "n",
+      "definition": "reciprocal or mutual kindness; love and care of children for their parents"
+    },
+    "apanthropinization": {
+      "pos": "n",
+      "definition": "withdrawal from human concerns or the human world"
+    },
+    "archigrapher": {
+      "pos": "n",
+      "definition": "principal or head secretary or clerk"
+    },
+    "archiloquy": {
+      "pos": "n",
+      "definition": "first part of a speech"
+    },
+    "aretaloger": {
+      "pos": "n",
+      "definition": "braggart; one who boasts about his own accomplishments"
+    },
+    "artigrapher": {
+      "pos": "n",
+      "definition": "writer or composer of a grammar; a grammarian"
+    },
+    "ascoliasm": {
+      "pos": "n",
+      "definition": "boys' game of beating each other with gloves or leather while hopping"
+    },
+    "assectation": {
+      "pos": "n",
+      "definition": "act of following after something else"
+    },
+    "austerulous": {
+      "pos": "adj",
+      "definition": "somewhat or slightly harsh"
+    },
+    "autexousious": {
+      "pos": "adj",
+      "definition": "exercising or possessing free will"
+    },
+    "bimarian": {
+      "pos": "adj",
+      "definition": "pertaining to two seas"
+    },
+    "binoternary": {
+      "pos": "adj",
+      "definition": "combining binary and trinary aspects"
+    },
+    "bonifate": {
+      "pos": "adj",
+      "definition": "lucky; fortunate"
+    },
+    "boscaresque": {
+      "pos": "adj",
+      "definition": "picturesque; scenically wooded"
+    },
+    "brabeum": {
+      "pos": "n",
+      "definition": "reward or prize"
+    },
+    "brephophagist": {
+      "pos": "n",
+      "definition": "one who eats babies"
+    },
+    "brochity": {
+      "pos": "n",
+      "definition": "projecting or crooked quality of teeth"
+    },
+    "bromography": {
+      "pos": "n",
+      "definition": "a treatise on food"
+    },
+    "bubulcitate": {
+      "pos": "v",
+      "definition": "to act as a cowherd; to cry like a cowherd"
+    },
+    "buccellation": {
+      "pos": "n",
+      "definition": "act of dividing into small morsels"
+    },
+    "bumposopher": {
+      "pos": "n",
+      "definition": "one learned in bumps; a phrenologist"
+    },
+    "cacatory": {
+      "pos": "adj",
+      "definition": "accompanied by loose bowels"
+    },
+    "cagastric": {
+      "pos": "adj",
+      "definition": "of diseases, originating under an ill star"
+    },
+    "cameranious": {
+      "pos": "adj",
+      "definition": "of or relating to a chamber"
+    },
+    "canitude": {
+      "pos": "n",
+      "definition": "greyness; hoariness; whiteness"
+    },
+    "casitive": {
+      "pos": "adj",
+      "definition": "having grammatical cases"
+    },
+    "castaldy": {
+      "pos": "n",
+      "definition": "stewardship"
+    },
+    "celeberrimous": {
+      "pos": "adj",
+      "definition": "very or most highly celebrated"
+    },
+    "celeripedean": {
+      "pos": "adj",
+      "definition": "swift-footed"
+    },
+    "cestuan": {
+      "pos": "adj",
+      "definition": "of or pertaining to a boxer's gloves or cesti"
+    },
+    "chermadic": {
+      "pos": "adj",
+      "definition": "of a heavy weight used as a projectile"
+    },
+    "cibosity": {
+      "pos": "n",
+      "definition": "store of food; plenty of food supplies"
+    },
+    "circuland": {
+      "pos": "n",
+      "definition": "that which is to be circulated"
+    },
+    "circumbilivagination": {
+      "pos": "n",
+      "definition": "going around in a circular motion; circumambulation"
+    },
+    "citharize": {
+      "pos": "v",
+      "definition": "to play the harp"
+    },
+    "cloakatively": {
+      "pos": "adv",
+      "definition": "superficially"
+    },
+    "coherentific": {
+      "pos": "adj",
+      "definition": "causing to become coherent; causing cohesion"
+    },
+    "commendaces": {
+      "pos": "npl",
+      "definition": "funeral orations; prayers for the dead"
+    },
+    "coquinate": {
+      "pos": "v",
+      "definition": "to behave as a cook"
+    },
+    "cosmogyral": {
+      "pos": "adj",
+      "definition": "whirling round the universe"
+    },
+    "crassulent": {
+      "pos": "adj",
+      "definition": "very fat; grossly obese"
+    },
+    "crocitation": {
+      "pos": "n",
+      "definition": "croaking; cawing"
+    },
+    "cynicocratical": {
+      "pos": "adj",
+      "definition": "pertaining to rule by cynics"
+    },
+    "deartuate": {
+      "pos": "v",
+      "definition": "to dismember"
+    },
+    "decutient": {
+      "pos": "adj",
+      "definition": "shaking down; beating down"
+    },
+    "defedate": {
+      "pos": "v",
+      "definition": "to defile; to pollute"
+    },
+    "desarcinate": {
+      "pos": "v",
+      "definition": "to unload; to unburden"
+    },
+    "devalgate": {
+      "pos": "adj",
+      "definition": "bow-legged"
+    },
+    "dicaearchy": {
+      "pos": "n",
+      "definition": "just government"
+    },
+    "diffibulate": {
+      "pos": "v",
+      "definition": "to unbutton; to unbuckle"
+    },
+    "dignorate": {
+      "pos": "v",
+      "definition": "to mark or brand an animal"
+    },
+    "diloricate": {
+      "pos": "v",
+      "definition": "to rip open a sewn piece of clothing"
+    },
+    "diribitory": {
+      "pos": "n",
+      "definition": "place where pay is distributed to soldiers"
+    },
+    "divinipotent": {
+      "pos": "adj",
+      "definition": "having strong divinatory powers"
+    },
+    "drollic": {
+      "pos": "adj",
+      "definition": "of or pertaining to puppet shows"
+    },
+    "ducenarious": {
+      "pos": "adj",
+      "definition": "pertaining to two hundred"
+    },
+    "ebaptization": {
+      "pos": "n",
+      "definition": "declaring that someone has not been properly baptized"
+    },
+    "ecstasiate": {
+      "pos": "v",
+      "definition": "to go into an ecstasy; to cause to become ecstatic"
+    },
+    "ectylotic": {
+      "pos": "adj",
+      "definition": "removing warts or calluses"
+    },
+    "egrote": {
+      "pos": "v",
+      "definition": "to feign an illness"
+    },
+    "eicastic": {
+      "pos": "adj",
+      "definition": "imitative"
+    },
+    "embolimaeal": {
+      "pos": "adj",
+      "definition": "intercalary; inserted into the calendar"
+    },
+    "essomenic": {
+      "pos": "adj",
+      "definition": "showing things as they will be in the future"
+    },
+    "eternitarian": {
+      "pos": "n",
+      "definition": "one who believes in the eternity of the soul"
+    },
+    "eveniency": {
+      "pos": "n",
+      "definition": "coming to pass"
+    },
+    "excutient": {
+      "pos": "adj",
+      "definition": "shaking off"
+    },
+    "exipotic": {
+      "pos": "adj",
+      "definition": "purgative; cleansing the body of illness"
+    },
+    "exlineal": {
+      "pos": "adj",
+      "definition": "out of the direct line of descent"
     },
     "fabrefaction": {
       "pos": "n",
-      "definition": "act of fashioning or making a work of art",
-      "sourceExample": "The sculptor felt that fabrefaction was more important than the end result."
+      "definition": "act of fashioning or making a work of art"
+    },
+    "fallaciloquence": {
+      "pos": "n",
+      "definition": "deceitful speech"
+    },
+    "famelicose": {
+      "pos": "adj",
+      "definition": "often or very hungry"
+    },
+    "famigerate": {
+      "pos": "v",
+      "definition": "to carry news from abroad"
+    },
+    "ficulnean": {
+      "pos": "adj",
+      "definition": "of fig-tree wood; worthless"
+    },
+    "findible": {
+      "pos": "adj",
+      "definition": "able to be cleft or split"
+    },
+    "flosculation": {
+      "pos": "n",
+      "definition": "an embellishment or ornament in speech"
+    },
+    "foppotee": {
+      "pos": "n",
+      "definition": "simpleton"
+    },
+    "frenigerent": {
+      "pos": "adj",
+      "definition": "bearing a bridle"
+    },
+    "fumificate": {
+      "pos": "v",
+      "definition": "to make or cause smoke or incense"
+    },
+    "gaudiloquent": {
+      "pos": "adj",
+      "definition": "speaking joyfully or on joyful matters"
+    },
+    "gelicide": {
+      "pos": "n",
+      "definition": "a frost"
+    },
+    "gleimous": {
+      "pos": "adj",
+      "definition": "slimy; full of phlegm"
+    },
+    "graocracy": {
+      "pos": "n",
+      "definition": "government by an old woman or women"
+    },
+    "graviloquence": {
+      "pos": "n",
+      "definition": "grave speech"
+    },
+    "gumfiate": {
+      "pos": "v",
+      "definition": "to cause to swell; to puff up"
+    },
+    "gutturniform": {
+      "pos": "adj",
+      "definition": "shaped like a water pitcher"
+    },
+    "gypsation": {
+      "pos": "n",
+      "definition": "action or process of plastering with gypsum"
+    },
+    "habroneme": {
+      "pos": "adj",
+      "definition": "having the appearance of fine threads"
+    },
+    "halatinous": {
+      "pos": "adj",
+      "definition": "saline; salty"
+    },
+    "hecatologue": {
+      "pos": "n",
+      "definition": "code consisting of 100 rules"
+    },
+    "helctic": {
+      "pos": "adj",
+      "definition": "acting to drag or draw out; drawing"
+    },
+    "hemerine": {
+      "pos": "adj",
+      "definition": "daily; quotidian"
+    },
+    "hercotectonic": {
+      "pos": "adj",
+      "definition": "of or pertaining to the construction of fortifications or walls"
+    },
+    "hirculation": {
+      "pos": "n",
+      "definition": "disease of vines where they grow no fruit"
+    },
+    "hirquitalliency": {
+      "pos": "n",
+      "definition": "strength of voice"
+    },
+    "historiaster": {
+      "pos": "n",
+      "definition": "petty or contemptible historian"
+    },
+    "hiulcity": {
+      "pos": "n",
+      "definition": "an opening or cleft"
+    },
+    "homerkin": {
+      "pos": "n",
+      "definition": "old liquid measure for beer"
+    },
+    "hymnicide": {
+      "pos": "n",
+      "definition": "killing of hymns through alterations"
+    },
+    "hyometer": {
+      "pos": "n",
+      "definition": "rain gauge"
+    },
+    "hypenemious": {
+      "pos": "n",
+      "definition": "full of wind; windy; of an egg, malformed"
+    },
+    "ichorescent": {
+      "pos": "adj",
+      "definition": "growing or becoming ichorous"
     },
     "namelings": {
       "pos": "npl",
-      "definition": "persons bearing the same name",
-      "sourceExample": "The namelings Martin Luther and Dr. King shared a concern with political reform."
+      "definition": "persons bearing the same name"
+    },
+    "nepheliad": {
+      "pos": "n",
+      "definition": "cloud-nymph"
+    },
+    "nequient": {
+      "pos": "adj",
+      "definition": "not being able"
+    },
+    "nidifice": {
+      "pos": "n",
+      "definition": "a nest"
+    },
+    "noscible": {
+      "pos": "adj",
+      "definition": "knowable; well-known"
+    },
+    "novaturient": {
+      "pos": "adj",
+      "definition": "desiring changes or alterations"
+    },
+    "nubivagant": {
+      "pos": "adj",
+      "definition": "moving throughout or among clouds"
+    },
+    "obacerate": {
+      "pos": "v",
+      "definition": "to stop one's mouth"
+    },
+    "obarmate": {
+      "pos": "v",
+      "definition": "to arm against"
+    },
+    "obrumpent": {
+      "pos": "adj",
+      "definition": "breaking; bursting"
+    },
+    "obstrigillate": {
+      "pos": "v",
+      "definition": "to oppose; to resist"
+    },
+    "occaecation": {
+      "pos": "n",
+      "definition": "the act of blinding"
+    },
+    "occulcation": {
+      "pos": "n",
+      "definition": "act of treading on or trampling"
+    },
+    "odynometer": {
+      "pos": "n",
+      "definition": "instrument for measuring pain"
+    },
+    "oncethmus": {
+      "pos": "n",
+      "definition": "braying"
+    },
+    "operiment": {
+      "pos": "n",
+      "definition": "a covering"
+    },
+    "oporopolist": {
+      "pos": "n",
+      "definition": "fruit-seller"
+    },
+    "orgiophant": {
+      "pos": "n",
+      "definition": "one who presides over orgies"
+    },
+    "ossifragant": {
+      "pos": "adj",
+      "definition": "bone-breaking"
+    },
+    "ovablastic": {
+      "pos": "adj",
+      "definition": "making eggs burst open in the womb"
+    },
+    "palintocy": {
+      "pos": "n",
+      "definition": "repayment of interest paid on a loan"
+    },
+    "panchymagogue": {
+      "pos": "n",
+      "definition": "medicine purging all the humours from the body"
+    },
+    "parepochism": {
+      "pos": "n",
+      "definition": "error in dating or assigning time period"
+    },
+    "paterophobia": {
+      "pos": "n",
+      "definition": "fear of the early Church fathers"
+    },
+    "patration": {
+      "pos": "n",
+      "definition": "perfection or completion of something"
+    },
+    "pecuarious": {
+      "pos": "adj",
+      "definition": "serving or belonging to beasts or cattle"
+    },
+    "pedegorize": {
+      "pos": "v",
+      "definition": "to construct a pedigree; to derive through a pedigree"
+    },
+    "penarious": {
+      "pos": "adj",
+      "definition": "of or pertaining to victuals or provisions"
+    },
+    "perantique": {
+      "pos": "adj",
+      "definition": "very antique or ancient"
+    },
+    "pessundate": {
+      "pos": "v",
+      "definition": "to cast down or ruin"
+    },
+    "sacricolist": {
+      "pos": "n",
+      "definition": "devout worshipper"
+    },
+    "sagittipotent": {
+      "pos": "adj",
+      "definition": "having great ability in archery"
+    },
+    "sarcinarious": {
+      "pos": "adj",
+      "definition": "serving to carry a burden or load"
+    },
+    "scaevity": {
+      "pos": "n",
+      "definition": "unluckiness; left-handedness"
+    },
+    "scandiscope": {
+      "pos": "n",
+      "definition": "machine for cleaning chimneys"
+    },
+    "scathefire": {
+      "pos": "n",
+      "definition": "great destructive fire; conflagration"
+    },
+    "scelidate": {
+      "pos": "adj",
+      "definition": "having legs; legged"
+    },
+    "sceptriferous": {
+      "pos": "adj",
+      "definition": "bearing a scepter"
+    },
+    "schismarch": {
+      "pos": "n",
+      "definition": "founder of a schism"
+    },
+    "sedecuple": {
+      "pos": "n",
+      "definition": "quantity sixteen times another"
+    },
+    "sementine": {
+      "pos": "adj",
+      "definition": "pertaining to sowing; of the time of seeding fields"
+    },
+    "senticous": {
+      "pos": "adj",
+      "definition": "prickly; thorny"
+    },
+    "seplasiary": {
+      "pos": "n",
+      "definition": "seller or producer of perfumes and ointments"
+    },
+    "sevidical": {
+      "pos": "adj",
+      "definition": "speaking cruel and harsh words; threatening"
+    },
+    "sevous": {
+      "pos": "adj",
+      "definition": "like tallow or suet"
+    },
+    "siagonology": {
+      "pos": "n",
+      "definition": "study of jaw-bones"
+    },
+    "sigilism": {
+      "pos": "n",
+      "definition": "act of revealing the secrets of the confessional"
+    },
+    "sinapistic": {
+      "pos": "adj",
+      "definition": "consisting of mustard"
+    },
+    "sireniform": {
+      "pos": "adj",
+      "definition": "having the lower legs abnormally joined into a single limb"
+    },
+    "slimikin": {
+      "pos": "adj",
+      "definition": "small and slender"
+    },
+    "sodalitious": {
+      "pos": "adj",
+      "definition": "of or belonging to society or to fellowship"
+    },
+    "soleated": {
+      "pos": "adj",
+      "definition": "shod like a horse"
+    },
+    "solennial": {
+      "pos": "adj",
+      "definition": "occurring once a year; annual"
+    },
+    "soloecal": {
+      "pos": "adj",
+      "definition": "provincially incorrect"
+    },
+    "somandric": {
+      "pos": "adj",
+      "definition": "pertaining to the human body"
+    },
+    "sospital": {
+      "pos": "adj",
+      "definition": "keeping safe and healthy; preserving from danger"
+    },
+    "speustic": {
+      "pos": "adj",
+      "definition": "made or baked in haste"
+    },
+    "spiscious": {
+      "pos": "adj",
+      "definition": "of a thick consistency"
+    },
+    "sputcheon": {
+      "pos": "n",
+      "definition": "metal lining of the mouth of a scabbard"
     }
   }
 }
