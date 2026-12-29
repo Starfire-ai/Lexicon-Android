@@ -205,7 +205,8 @@ for word in WORDS:
     sense=[pc,definition,example,[],[],cat_id,pron]
     shard_path=DATA/f"dict-{word[0]}.json.gz"
     shard=json.loads(read_gz(shard_path.name,"[]"))
-    tier=TIER.get(word,3)\n    shard.append([word,tier,[sense]])
+    tier=TIER.get(word,3)
+    shard.append([word,tier,[sense]])
     shard.sort(key=lambda x:x[0])
     write_gz(shard_path.name,json.dumps(shard,separators=(",",":"),ensure_ascii=False))
     if word not in core_existing:
