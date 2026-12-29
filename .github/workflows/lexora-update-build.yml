@@ -75,7 +75,7 @@ jobs:
       - name: Install offline pronunciation data tool
         run: |
           sudo apt-get update
-          sudo apt-get install -y espeak-ng
+          sudo apt-get install -y espeak-ng python3-pil
 
       - name: Apply approved Lexora source updates
         run: |
@@ -114,6 +114,7 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          python3 scripts/prepare_launcher_assets.py
           npm run assets
 
       - name: Configure package version and native updater
