@@ -1,10 +1,13 @@
 {
-  "source": "Phrontistery Compendium of Lost Words, four alphabetical sections",
+  "source": "Phrontistery lost-word compendium and Wiktionary dictionary-only / rare-term appendices",
   "sourceUrls": [
     "https://www.phrontistery.info/clw1.html",
     "https://www.phrontistery.info/clw2.html",
     "https://www.phrontistery.info/clw3.html",
-    "https://www.phrontistery.info/clw4.html"
+    "https://www.phrontistery.info/clw4.html",
+    "https://en.wiktionary.org/wiki/Appendix:English_dictionary-only_terms",
+    "https://en.wiktionary.org/wiki/Appendix:Words_found_only_in_dictionaries",
+    "https://en.wiktionary.org/wiki/Category:English_rare_terms"
   ],
   "entries": {
     "acrasial": {
@@ -702,6 +705,58 @@
     "sputcheon": {
       "pos": "n",
       "definition": "metal lining of the mouth of a scabbard"
+    },
+    "abatude": {
+      "pos": "adjective? noun?",
+      "definition": "diminished? anything diminished?"
+    },
+    "abequitate": {
+      "pos": "verb",
+      "definition": "to ride away"
+    },
+    "abgregate": {
+      "pos": "verb",
+      "definition": "to disperse, separate, to lead from the flock"
+    },
+    "ablectick": {
+      "pos": "adjective",
+      "definition": "set out or adorned for sale"
+    },
+    "abligurie": {
+      "pos": "noun",
+      "definition": "prodigal spending on food and drink"
+    },
+    "ablocate": {
+      "pos": "verb",
+      "definition": "to let out for hire"
+    },
+    "ablocation": {
+      "pos": "noun",
+      "definition": "a letting out for hire"
+    },
+    "abnodate": {
+      "pos": "verb",
+      "definition": "to prune a tree, removing the knots"
+    },
+    "abnodation": {
+      "pos": "noun",
+      "definition": "the pruning of a tree, removing the knots"
+    },
+    "abripe": {
+      "pos": "verb",
+      "definition": "to ravish or rape"
+    },
+    "abriped": {
+      "pos": "adjective",
+      "definition": "ravished"
+    },
+    "abrodietical": {
+      "pos": "noun/adjective",
+      "definition": "a delicate person/delicate"
+    },
+    "abvolate": {
+      "pos": "verb",
+      "definition": "to fly away"
     }
   }
 }
