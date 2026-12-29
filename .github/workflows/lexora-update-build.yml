@@ -68,6 +68,11 @@ jobs:
           cp "$RUNNER_TEMP/lexora-brand/icon.png" store/icon-512.png
           rm -rf source
 
+      - name: Install offline pronunciation data tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng
+
       - name: Apply approved Lexora source updates
         run: |
           set -euo pipefail
@@ -76,6 +81,26 @@ jobs:
           python3 scripts/add_rare_headwords.py
           python3 scripts/add_manual_updater.py
           python3 -m py_compile scripts/*.py
+          python3 - <<'PY'
+          import gzip, json
+          from pathlib import Path
+          data = Path("www/data")
+          index = set(gzip.decompress((data / "index.txt.gz").read_bytes()).decode().splitlines())
+          expected = json.loads(Path("dictionary/rare_word_research.json").read_text())["entries"]
+          script = Path("scripts/add_rare_headwords.py").read_text()
+          import re
+          block = re.search(r"WORDS = (\\[[\\s\\S]*?\\])\\nEXTRA =", script).group(1)
+          words = json.loads(block)
+          missing = [w for w in words if w not in index]
+          if missing:
+              raise SystemExit(f"Missing dictionary headwords: {missing[:10]}")
+          for path in data.glob("dict-*.json.gz"):
+              rows = json.loads(gzip.decompress(path.read_bytes()))
+              for row in rows:
+                  if row[0] in words and any("requires dictionary verification" in sense[1] for sense in row[2]):
+                      raise SystemExit(f"Provisional placeholder remains: {row[0]}")
+          print(f"Verified {len(words)} integrated headwords and no provisional placeholder definitions.")
+          PY
 
       - name: Install dependencies and generate Android project
         run: |
