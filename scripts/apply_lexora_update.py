@@ -111,6 +111,25 @@ if "Lexora 1.3 — consistent premium interaction refinement" not in s:
     s = s[:pos] + css + "\n" + s[pos:]
 p.write_text(s, encoding="utf-8")
 
+
+# Surface the IPA transcription in dictionary cards. The same source is embedded
+# in www/index.html, so update both source and the compiled offline page.
+for rel in ("src/core.js", "www/index.html"):
+    p = ROOT / rel
+    s = p.read_text(encoding="utf-8")
+    replacements = [
+        ("cat: Dict.cats[e[7]] };", "cat: Dict.cats[e[7]], pron: e[8] || '' };"),
+        ("cat: Dict.cats[s[5]] }))", "cat: Dict.cats[s[5]], pron: s[6] || '' }))"),
+        ('<span class="italic text-muted mr-1.5">${esc(s.pos)}</span>${esc(s.def)}</p>',
+         '<span class="italic text-muted mr-1.5">${esc(s.pos)}</span>${s.pron ? `<span class="text-xs text-muted font-mono ml-1">/${esc(s.pron)}/</span>` : \'\'}${esc(s.def)}</p>')
+    ]
+    for old, new in replacements:
+        if old in s:
+            s = s.replace(old, new, 1)
+        elif new not in s:
+            raise SystemExit(f"Could not safely add pronunciation display in {rel}: {old[:50]}")
+    p.write_text(s, encoding="utf-8")
+
 # Preserve all existing dictionary shards, game registrations, save key and launcher resources.
 core = (ROOT / "src/core.js").read_text(encoding="utf-8")
 if "const SAVE_KEY = 'lexicon_v4';" not in core:
