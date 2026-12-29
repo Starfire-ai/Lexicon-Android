@@ -58,18 +58,13 @@ jobs:
           set -euo pipefail
           # Preserve the approved launcher artwork from the update branch.
           mkdir -p "$RUNNER_TEMP/lexora-brand"
-          test -s resources/icon.png
-          cp resources/icon.png "$RUNNER_TEMP/lexora-brand/icon.png"
-          cp resources/icon-foreground.png "$RUNNER_TEMP/lexora-brand/icon-foreground.png"
-          cp resources/icon-background.png "$RUNNER_TEMP/lexora-brand/icon-background.png"
+          test -s resources/icon-source.jpg
+          cp resources/icon-source.jpg "$RUNNER_TEMP/lexora-brand/icon-source.jpg"
           unzip -q lexicon-playstore-1.zip -d source
           test -f source/package.json
           cp -a source/. .
           mkdir -p resources store
-          cp "$RUNNER_TEMP/lexora-brand/icon.png" resources/icon.png
-          cp "$RUNNER_TEMP/lexora-brand/icon-foreground.png" resources/icon-foreground.png
-          cp "$RUNNER_TEMP/lexora-brand/icon-background.png" resources/icon-background.png
-          cp "$RUNNER_TEMP/lexora-brand/icon.png" store/icon-512.png
+          cp "$RUNNER_TEMP/lexora-brand/icon-source.jpg" resources/icon-source.jpg
           rm -rf source
 
       - name: Install offline pronunciation data tool
