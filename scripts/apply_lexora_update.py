@@ -54,14 +54,16 @@ for rel in ("src/games1.js", "www/index.html"):
 
 # Add a restrained visual refinement layer; preserve the app's existing blue/purple identity.
 css = r"""
-/* Lexora 1.3 — consistent premium interaction refinement */
+/* Lexora 1.3 — polished shared game and navigation interactions */
 :root {
   --lexora-focus: #8b78ff;
   --lexora-ease: cubic-bezier(.2,.75,.25,1);
+  --lexora-shadow: 0 8px 22px rgba(31, 24, 92, .09);
 }
-button, a, .surface-card, .setting-row, .game-card, .wheel-letter {
+button, a, .surface-card, .setting-row, .game-card, .wheel-letter, .tile, .key, .ws-cell, .cw-cell, .bg-cell {
   transition: transform .18s var(--lexora-ease), box-shadow .18s var(--lexora-ease),
-    background-color .18s ease, border-color .18s ease, color .18s ease;
+    background-color .18s ease, border-color .18s ease, color .18s ease, filter .18s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 button:active, .setting-row:active { transform: scale(.985); }
 button:focus-visible, a:focus-visible, input:focus-visible {
@@ -70,13 +72,26 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .surface-card, .setting-row {
   box-shadow: 0 2px 0 color-mix(in srgb, var(--border-soft) 75%, transparent);
 }
-.game-card:active { transform: translateY(1px) scale(.99); }
+.game-card {
+  isolation: isolate;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--border-soft) 78%, transparent), var(--lexora-shadow);
+}
+.game-card:active { transform: translateY(2px) scale(.99); box-shadow: 0 2px 0 var(--border-soft); }
+.gc-art, .cc-art, .dh-art { filter: drop-shadow(0 5px 8px rgba(13, 20, 65, .16)); }
+.tile:active, .key:active, .bg-cell:active { transform: translateY(2px) scale(.97); }
+.tile.sel, .tile.good, .tile.warn { filter: saturate(1.08); }
 .wheel-letter.on {
   transform: scale(1.09);
   box-shadow: 0 0 0 4px color-mix(in srgb, #8b78ff 24%, transparent), 0 7px 18px #20145b35;
 }
+.ws-cell.ws-active, .bg-cell.on { box-shadow: 0 5px 14px rgba(70, 48, 190, .22); }
+.sheet-panel, .lesson-card { box-shadow: 0 -12px 40px rgba(10, 8, 40, .16); }
+.setting-row:focus-visible, .game-card:focus-visible { outline-offset: 4px; }
+@media (hover:hover) and (pointer:fine) {
+  .game-card:hover, .surface-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(31, 24, 92, .13); }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 """
 for rel in ("style.css",):
