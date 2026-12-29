@@ -1,0 +1,132 @@
+name: Lexora update build candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lexora-update-1.3.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lexora-update-candidate
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      LEXORA_VERSION: "1.3.0"
+      ANDROID_KEYSTORE_BASE64: \${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: \${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: \${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: \${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Check out update branch
+        uses: actions/checkout@v4
+
+      - name: Verify signing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "\${!name}" ]]; then echo "::error::Missing secret: $name"; exit 1; fi
+          done
+          test "$ANDROID_KEY_ALIAS" = "lexora-release"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract original application source
+        run: |
+          set -euo pipefail
+          unzip -q lexicon-playstore-1.zip -d source
+          test -f source/package.json
+          cp -a source/. .
+          rm -rf source
+
+      - name: Apply approved Lexora source updates
+        run: |
+          set -euo pipefail
+          python3 scripts/apply_lexora_update.py
+          python3 scripts/add_manual_updater.py
+          python3 -m py_compile scripts/*.py
+
+      - name: Install dependencies and generate Android project
+        run: |
+          set -euo pipefail
+          npm install
+          npx cap add android
+          npx cap sync android
+          npm run assets
+
+      - name: Configure package version and native updater
+        run: python3 scripts/configure_android.py
+
+      - name: Verify JavaScript syntax
+        run: |
+          set -euo pipefail
+          for f in src/*.js; do node --check "$f"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("www/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S)
+          Path("/tmp/lexora-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          if "Share Lexicon" in html or "Check for updates" not in html:
+              raise SystemExit("Settings update did not apply correctly.")
+          if "lexora-manual-updater" not in html:
+              raise SystemExit("Manual updater script is missing.")
+          PY
+          node --check /tmp/lexora-inline.js
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleRelease
+
+      - name: Sign and verify candidate APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/lexora-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/lexora-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          APK="$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -1)"
+          test -n "$APK"
+          mkdir -p dist
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/zipalign" -f -v 4 "$APK" dist/Lexora-1.3.0-aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/lexora-release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out dist/Lexora-1.3.0-signed-candidate.apk dist/Lexora-1.3.0-aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs dist/Lexora-1.3.0-signed-candidate.apk
+          "$BT/aapt" dump badging dist/Lexora-1.3.0-signed-candidate.apk | grep -F "package: name='com.lexicon.wordgames'"
+          sha256sum dist/Lexora-1.3.0-signed-candidate.apk > dist/SHA256SUMS.txt
+          rm -f dist/Lexora-1.3.0-aligned.apk "$RUNNER_TEMP/lexora-release.jks"
+
+      - name: Upload signed candidate (not a GitHub release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lexora-1.3.0-signed-candidate
+          path: |
+            dist/Lexora-1.3.0-signed-candidate.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
