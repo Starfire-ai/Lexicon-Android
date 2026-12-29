@@ -56,9 +56,16 @@ jobs:
       - name: Extract original application source
         run: |
           set -euo pipefail
+          # Preserve the approved launcher artwork from the update branch.
+          mkdir -p "$RUNNER_TEMP/lexora-brand"
+          test -s resources/icon.png
+          cp resources/icon.png "$RUNNER_TEMP/lexora-brand/icon.png"
           unzip -q lexicon-playstore-1.zip -d source
           test -f source/package.json
           cp -a source/. .
+          mkdir -p resources store
+          cp "$RUNNER_TEMP/lexora-brand/icon.png" resources/icon.png
+          cp "$RUNNER_TEMP/lexora-brand/icon.png" store/icon-512.png
           rm -rf source
 
       - name: Apply approved Lexora source updates
