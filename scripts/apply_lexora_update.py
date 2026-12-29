@@ -274,7 +274,7 @@ expected_games = {
 }
 import re
 game_sources = '\\n'.join((ROOT / f'src/games{i}.js').read_text(encoding='utf-8') for i in (1, 2, 3))
-registered = set(re.findall(r"reg\\('([^']+)'", game_sources))
+registered = set(re.findall(r"reg\('([^']+)'", game_sources))
 if registered != expected_games:
     raise SystemExit(f'Game registration mismatch: missing={sorted(expected_games-registered)}, extra={sorted(registered-expected_games)}')
 if 'html.dark' not in css or '--bg-paper: #F5F7FC' not in css or '--bg-paper: #101827' not in css:
