@@ -61,6 +61,12 @@ script = r"""
 </script>
 """.replace("__LEXORA_VERSION__", version)
 
+# Remove the previous automatic banner updater; updates are now user-initiated in Settings.
+if 'id="lexora-direct-updater"' in html:
+    start = html.index('<script id="lexora-direct-updater">')
+    end = html.index("</script>", start) + len("</script>")
+    html = html[:start] + html[end:]
+
 if 'id="lexora-manual-updater"' not in html:
     if "</body>" not in html:
         raise SystemExit("Could not locate the closing body tag.")
